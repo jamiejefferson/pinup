@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Logo } from '@/components/logo';
+import { Wordmark } from '@/components/wordmark';
 
 export default function NewProjectPage() {
   const router = useRouter();
@@ -62,35 +62,25 @@ export default function NewProjectPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--surface-bg)]">
-      {/* Header */}
-      <header className="bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-4">
-          <Link href="/admin/dashboard">
-            <Logo size={40} />
-          </Link>
-          <div>
-            <h1 className="text-lg font-semibold text-[var(--text-primary)]">
-              Create New Project
-            </h1>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Set up a new prototype for feedback collection
-            </p>
-          </div>
-        </div>
+    <div className="min-h-screen">
+      <header className="app-header">
+        <Wordmark href="/admin/dashboard" />
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-2xl mx-auto px-4 py-8">
-        <div className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6">
+      <main className="app-main">
+        <div>
+          <Link href="/admin/dashboard" className="link t-secondary">
+            ← Back
+          </Link>
+          <h1 className="t-title mt-4">New project</h1>
+          <p className="t-secondary mt-2">Set up a prototype for feedback collection.</p>
+        </div>
+
+        <div className="card max-w-[640px]">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Project Name */}
             <div>
-              <label
-                htmlFor="name"
-                className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-              >
-                Project Name
+              <label htmlFor="name" className="field-label">
+                Project name
               </label>
               <input
                 id="name"
@@ -99,23 +89,17 @@ export default function NewProjectPage() {
                 onChange={(e) => handleNameChange(e.target.value)}
                 placeholder="Hotel Booking Prototype"
                 required
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+                className="field"
               />
-              <p className="text-xs text-[var(--text-secondary)] mt-1">
-                A friendly name for your project
-              </p>
+              <p className="field-hint">A friendly name for your project</p>
             </div>
 
-            {/* Project ID */}
             <div>
-              <label
-                htmlFor="projectId"
-                className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-              >
+              <label htmlFor="projectId" className="field-label">
                 Project ID
               </label>
-              <div className="flex items-center">
-                <span className="px-3 py-2.5 bg-[var(--surface-card-alt)] border border-r-0 border-[var(--border-default)] rounded-l-[var(--radius-md)] text-[var(--text-secondary)] text-sm">
+              <div className="flex items-stretch max-w-[480px]">
+                <span className="flex items-center px-3 bg-zone border border-r-0 border-outline rounded-l-[8px] t-secondary">
                   /
                 </span>
                 <input
@@ -128,21 +112,17 @@ export default function NewProjectPage() {
                   pattern="[a-z0-9-]+"
                   minLength={3}
                   maxLength={50}
-                  className="flex-1 px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-r-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all font-mono"
+                  className="field rounded-l-none font-mono"
                 />
               </div>
-              <p className="text-xs text-[var(--text-secondary)] mt-1">
+              <p className="field-hint">
                 URL-friendly identifier (lowercase letters, numbers, hyphens only)
               </p>
             </div>
 
-            {/* Client Password */}
             <div>
-              <label
-                htmlFor="clientPassword"
-                className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-              >
-                Client Password
+              <label htmlFor="clientPassword" className="field-label">
+                Client password
               </label>
               <input
                 id="clientPassword"
@@ -152,40 +132,27 @@ export default function NewProjectPage() {
                 placeholder="review-2025"
                 required
                 minLength={4}
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+                className="field"
               />
-              <p className="text-xs text-[var(--text-secondary)] mt-1">
+              <p className="field-hint">
                 Clients will use this password to access the project (at least 4 characters)
               </p>
             </div>
 
-            {/* Error Message */}
-            {error && (
-              <div className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-[var(--radius-md)] px-3 py-2">
-                {error}
-              </div>
-            )}
+            {error && <div className="msg msg-error">{error}</div>}
 
-            {/* Actions */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border-subtle)]">
-              <Link
-                href="/admin/dashboard"
-                className="px-4 py-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium transition-colors"
-              >
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-rule">
+              <Link href="/admin/dashboard" className="btn btn-quiet">
                 Cancel
               </Link>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="px-4 py-2 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:bg-[var(--accent-primary)]/50 text-white font-medium rounded-[var(--radius-md)] transition-colors disabled:cursor-not-allowed flex items-center gap-2"
-              >
+              <button type="submit" disabled={isLoading} className="btn btn-primary">
                 {isLoading ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Creating...
+                    <span className="spin" aria-hidden="true" />
+                    Creating project…
                   </>
                 ) : (
-                  'Create Project'
+                  'Create project'
                 )}
               </button>
             </div>

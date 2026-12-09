@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getAdminSession } from '@/lib/auth';
-import { Logo } from '@/components/logo';
-import Link from 'next/link';
+import { AdminHeader } from '@/components/admin-header';
 import { CopyButton } from './copy-button';
 
 // Force dynamic rendering
@@ -41,178 +40,132 @@ export default async function GuidePage() {
 
 Please analyze my project and make the necessary changes, then create the ZIP file for me.`;
 
-  return (
-    <div className="min-h-screen bg-[var(--surface-bg)]">
-      {/* Header */}
-      <header className="bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/admin/dashboard">
-              <Logo size={40} />
-            </Link>
-            <div>
-              <h1 className="text-lg font-semibold text-[var(--text-primary)]">
-                Getting Started Guide
-              </h1>
-              <p className="text-sm text-[var(--text-secondary)]">
-                Everything you need to know about PinUp
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/admin/dashboard"
-            className="px-3 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-card-alt)] rounded-[var(--radius-md)] transition-colors"
-          >
-            ← Back to Dashboard
-          </Link>
-        </div>
-      </header>
+  const steps = [
+    {
+      title: 'Create a project',
+      body: (
+        <>
+          From your dashboard, click &quot;+ New Project&quot;. Give it a name and set a client password 
+          that you&apos;ll share with reviewers.
+        </>
+      ),
+    },
+    {
+      title: 'Upload your prototype',
+      body: (
+        <>
+          Prepare your prototype as a ZIP file (see below), then upload it from the project page. 
+          The ZIP must contain an <code className="t-mono bg-zone rounded-[6px] px-1 py-0.5 text-ink">index.html</code> at the root.
+        </>
+      ),
+    },
+    {
+      title: 'Share with clients',
+      body: (
+        <>
+          Send your client the project URL and password. They&apos;ll enter their name to start reviewing. 
+          You can view the project directly from your dashboard without needing to log in again.
+        </>
+      ),
+    },
+    {
+      title: 'Collect & export feedback',
+      body: (
+        <>
+          Review comments in the side panel. When ready, use the Export button to copy all feedback 
+          as markdown — perfect for pasting into Cursor or Claude Code.
+        </>
+      ),
+    },
+  ];
 
-      {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 py-8 space-y-8">
-        {/* What is PinUp */}
-        <section className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6">
-          <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-4">
-            What is PinUp?
-          </h2>
-          <p className="text-[var(--text-secondary)] mb-4">
+  return (
+    <div className="min-h-screen">
+      <AdminHeader name={session.name} isSuperAdmin={session.isSuperAdmin} active="guide" />
+
+      <main className="app-main">
+        <div>
+          <h1 className="t-title">Getting started guide</h1>
+          <p className="t-secondary mt-2">Everything you need to know about PinUp</p>
+        </div>
+
+        <section>
+          <h2 className="t-section mb-4">What is PinUp?</h2>
+          <p className="t-body text-body max-w-[760px]">
             PinUp is a prototype review platform that lets your clients leave contextual feedback 
             directly on your design prototypes. Comments are pinned to specific elements, capturing 
             CSS selectors and viewport information — making feedback actionable for developers.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-            <div className="p-4 bg-[var(--surface-card-alt)] rounded-[var(--radius-md)]">
-              <div className="w-10 h-10 bg-[var(--accent-primary)]/20 rounded-full flex items-center justify-center mb-3">
-                <svg className="w-5 h-5 text-[var(--accent-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
-                </svg>
-              </div>
-              <h3 className="font-medium text-[var(--text-primary)] mb-1">Pin Comments</h3>
-              <p className="text-sm text-[var(--text-secondary)]">
+            <div className="card">
+              <h3 className="t-body font-semibold mb-1">Pin comments</h3>
+              <p className="t-secondary">
                 Click any element to leave feedback pinned to that exact spot
               </p>
             </div>
-            <div className="p-4 bg-[var(--surface-card-alt)] rounded-[var(--radius-md)]">
-              <div className="w-10 h-10 bg-purple-500/20 rounded-full flex items-center justify-center mb-3">
-                <svg className="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <h3 className="font-medium text-[var(--text-primary)] mb-1">Export for Dev</h3>
-              <p className="text-sm text-[var(--text-secondary)]">
+            <div className="card">
+              <h3 className="t-body font-semibold mb-1">Export for dev</h3>
+              <p className="t-secondary">
                 Export comments as markdown ready for Cursor or Claude Code
               </p>
             </div>
-            <div className="p-4 bg-[var(--surface-card-alt)] rounded-[var(--radius-md)]">
-              <div className="w-10 h-10 bg-cyan-500/20 rounded-full flex items-center justify-center mb-3">
-                <svg className="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-              </div>
-              <h3 className="font-medium text-[var(--text-primary)] mb-1">Version Control</h3>
-              <p className="text-sm text-[var(--text-secondary)]">
+            <div className="card">
+              <h3 className="t-body font-semibold mb-1">Version control</h3>
+              <p className="t-secondary">
                 Upload multiple versions and compare feedback across iterations
               </p>
             </div>
           </div>
         </section>
 
-        {/* How to Use */}
-        <section className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6">
-          <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-4">
-            How to Use PinUp
-          </h2>
-          
-          <div className="space-y-6">
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-8 h-8 bg-[var(--accent-primary)] text-white rounded-full flex items-center justify-center font-semibold">
-                1
-              </div>
-              <div>
-                <h3 className="font-medium text-[var(--text-primary)] mb-1">Create a Project</h3>
-                <p className="text-[var(--text-secondary)]">
-                  From your dashboard, click &quot;+ New Project&quot;. Give it a name and set a client password 
-                  that you&apos;ll share with reviewers.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-8 h-8 bg-[var(--accent-primary)] text-white rounded-full flex items-center justify-center font-semibold">
-                2
-              </div>
-              <div>
-                <h3 className="font-medium text-[var(--text-primary)] mb-1">Upload Your Prototype</h3>
-                <p className="text-[var(--text-secondary)]">
-                  Prepare your prototype as a ZIP file (see below), then upload it from the project page. 
-                  The ZIP must contain an <code className="px-1 py-0.5 bg-[var(--surface-card-alt)] rounded text-sm">index.html</code> at the root.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-8 h-8 bg-[var(--accent-primary)] text-white rounded-full flex items-center justify-center font-semibold">
-                3
-              </div>
-              <div>
-                <h3 className="font-medium text-[var(--text-primary)] mb-1">Share with Clients</h3>
-                <p className="text-[var(--text-secondary)]">
-                  Send your client the project URL and password. They&apos;ll enter their name to start reviewing. 
-                  You can view the project directly from your dashboard without needing to log in again.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-8 h-8 bg-[var(--accent-primary)] text-white rounded-full flex items-center justify-center font-semibold">
-                4
-              </div>
-              <div>
-                <h3 className="font-medium text-[var(--text-primary)] mb-1">Collect & Export Feedback</h3>
-                <p className="text-[var(--text-secondary)]">
-                  Review comments in the side panel. When ready, use the Export button to copy all feedback 
-                  as markdown — perfect for pasting into Cursor or Claude Code.
-                </p>
-              </div>
-            </div>
-          </div>
+        <section>
+          <h2 className="t-section mb-6">How to use PinUp</h2>
+          <ol className="space-y-6 max-w-[760px]">
+            {steps.map((step, i) => (
+              <li key={step.title} className="flex gap-4">
+                <span className="flex-none w-8 h-8 rounded-full bg-ink text-[var(--inverse)] flex items-center justify-center t-control font-semibold">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="t-body font-semibold mb-1">{step.title}</h3>
+                  <p className="t-body text-body">{step.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        {/* Preparing Prototypes */}
-        <section className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6">
-          <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-4">
-            Preparing Your Prototype
-          </h2>
-          
-          <div className="space-y-4 text-[var(--text-secondary)]">
-            <p>
+        <section>
+          <h2 className="t-section mb-4">Preparing your prototype</h2>
+          <div className="space-y-4 max-w-[760px]">
+            <p className="t-body text-body">
               For PinUp to display your prototype correctly, it needs to work when served from a subdirectory. 
               Here&apos;s what to check:
             </p>
 
-            <div className="bg-[var(--surface-card-alt)] rounded-[var(--radius-md)] p-4">
-              <h3 className="font-medium text-[var(--text-primary)] mb-2">For Vite/React/Vue Projects:</h3>
-              <ul className="list-disc list-inside space-y-1 text-sm">
-                <li>Set <code className="px-1 py-0.5 bg-[var(--surface-bg)] rounded">base: &apos;./&apos;</code> in vite.config.js</li>
-                <li>Use <code className="px-1 py-0.5 bg-[var(--surface-bg)] rounded">HashRouter</code> instead of BrowserRouter (React Router)</li>
-                <li>Run <code className="px-1 py-0.5 bg-[var(--surface-bg)] rounded">npm run build</code> after changes</li>
-                <li>ZIP the contents of the <code className="px-1 py-0.5 bg-[var(--surface-bg)] rounded">dist</code> folder</li>
+            <div className="toolbar">
+              <h3 className="t-kind mb-2">For Vite/React/Vue projects:</h3>
+              <ul className="list-disc list-inside space-y-1 t-secondary">
+                <li>Set <code className="t-mono bg-zone rounded-[6px] px-1 py-0.5 text-ink">base: &apos;./&apos;</code> in vite.config.js</li>
+                <li>Use <code className="t-mono bg-zone rounded-[6px] px-1 py-0.5 text-ink">HashRouter</code> instead of BrowserRouter (React Router)</li>
+                <li>Run <code className="t-mono bg-zone rounded-[6px] px-1 py-0.5 text-ink">npm run build</code> after changes</li>
+                <li>ZIP the contents of the <code className="t-mono bg-zone rounded-[6px] px-1 py-0.5 text-ink">dist</code> folder</li>
               </ul>
             </div>
 
-            <div className="bg-[var(--surface-card-alt)] rounded-[var(--radius-md)] p-4">
-              <h3 className="font-medium text-[var(--text-primary)] mb-2">For Plain HTML:</h3>
-              <ul className="list-disc list-inside space-y-1 text-sm">
-                <li>Use relative paths: <code className="px-1 py-0.5 bg-[var(--surface-bg)] rounded">./assets/</code> not <code className="px-1 py-0.5 bg-[var(--surface-bg)] rounded">/assets/</code></li>
+            <div className="toolbar">
+              <h3 className="t-kind mb-2">For plain HTML:</h3>
+              <ul className="list-disc list-inside space-y-1 t-secondary">
+                <li>Use relative paths: <code className="t-mono bg-zone rounded-[6px] px-1 py-0.5 text-ink">./assets/</code> not <code className="t-mono bg-zone rounded-[6px] px-1 py-0.5 text-ink">/assets/</code></li>
                 <li>ZIP your HTML file and all assets together</li>
-                <li>Ensure <code className="px-1 py-0.5 bg-[var(--surface-bg)] rounded">index.html</code> is at the ZIP root</li>
+                <li>Ensure <code className="t-mono bg-zone rounded-[6px] px-1 py-0.5 text-ink">index.html</code> is at the ZIP root</li>
               </ul>
             </div>
 
-            <div className="bg-[var(--surface-card-alt)] rounded-[var(--radius-md)] p-4">
-              <h3 className="font-medium text-[var(--text-primary)] mb-2">ZIP Requirements:</h3>
-              <ul className="list-disc list-inside space-y-1 text-sm">
-                <li>Must contain <code className="px-1 py-0.5 bg-[var(--surface-bg)] rounded">index.html</code> at root level</li>
+            <div className="toolbar">
+              <h3 className="t-kind mb-2">ZIP requirements:</h3>
+              <ul className="list-disc list-inside space-y-1 t-secondary">
+                <li>Must contain <code className="t-mono bg-zone rounded-[6px] px-1 py-0.5 text-ink">index.html</code> at root level</li>
                 <li>Maximum file size: 50MB</li>
                 <li>Allowed: HTML, CSS, JS, images, fonts, audio, video</li>
               </ul>
@@ -220,49 +173,28 @@ Please analyze my project and make the necessary changes, then create the ZIP fi
           </div>
         </section>
 
-        {/* Cursor/Claude Prompt */}
-        <section className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-[var(--text-primary)]">
-              Prompt for Cursor / Claude Code
-            </h2>
-          </div>
-          
-          <p className="text-[var(--text-secondary)] mb-4">
+        <section>
+          <h2 className="t-section mb-4">Prompt for Cursor / Claude Code</h2>
+          <p className="t-body text-body mb-4 max-w-[760px]">
             Copy this prompt and paste it into Cursor or Claude Code when working on your prototype project. 
             It will help prepare your prototype for upload to PinUp.
           </p>
 
           <div className="relative">
-            <pre className="bg-[var(--surface-bg)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] p-4 text-sm text-[var(--text-secondary)] overflow-x-auto whitespace-pre-wrap">
+            <pre className="bg-zone rounded-[12px] p-5 pr-28 t-mono leading-[20px] text-body overflow-x-auto whitespace-pre-wrap">
               {cursorPrompt}
             </pre>
             <CopyButton text={cursorPrompt} />
           </div>
         </section>
 
-        {/* Tips */}
-        <section className="bg-gradient-to-r from-[var(--accent-primary)]/10 to-purple-500/10 rounded-[var(--radius-lg)] border border-[var(--accent-primary)]/20 p-6">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-3">
-            💡 Pro Tips
-          </h2>
-          <ul className="space-y-2 text-[var(--text-secondary)]">
-            <li className="flex items-start gap-2">
-              <span className="text-[var(--accent-primary)]">•</span>
-              <span>Use version labels like &quot;V1 - Initial Concept&quot; or &quot;V2 - Post-Feedback&quot; to track iterations</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-[var(--accent-primary)]">•</span>
-              <span>Comments panel closed = normal browsing. Panel open = comment mode with dots visible</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-[var(--accent-primary)]">•</span>
-              <span>Export feedback as markdown and paste directly into your AI coding assistant</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-[var(--accent-primary)]">•</span>
-              <span>Each version has its own comment thread — perfect for A/B comparisons</span>
-            </li>
+        <section className="card">
+          <h2 className="t-section mb-3">Tips</h2>
+          <ul className="space-y-2 t-body text-body list-disc list-inside">
+            <li>Use version labels like &quot;V1 - Initial Concept&quot; or &quot;V2 - Post-Feedback&quot; to track iterations</li>
+            <li>Comments panel closed = normal browsing. Panel open = comment mode with dots visible</li>
+            <li>Export feedback as markdown and paste directly into your AI coding assistant</li>
+            <li>Each version has its own comment thread — perfect for A/B comparisons</li>
           </ul>
         </section>
       </main>

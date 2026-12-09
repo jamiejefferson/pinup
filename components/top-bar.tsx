@@ -2,7 +2,7 @@
 
 import { ProjectVersion, UserType } from '@/types';
 import { VersionSwitcher } from './version-switcher';
-import { Logo } from './logo';
+import { Wordmark } from './wordmark';
 
 interface TopBarProps {
   projectName: string;
@@ -10,17 +10,17 @@ interface TopBarProps {
   currentVersionId: string;
   onVersionChange: (versionId: string) => void;
   viewportWidth: number;
-  viewportHeight: number;
   commentCount: number;
   isPanelOpen: boolean;
   onTogglePanel: () => void;
   userType: UserType;
-  onExport?: () => void;
+  /** Admin-only notice that clients see the prototype without this bar */
+  toolbarHiddenForClients?: boolean;
   onLogout: () => void;
 }
 
 /**
- * Minimal top bar inspired by Cursor
+ * Review viewer top bar, in the suite's dark mode (Jotter).
  */
 export function TopBar({
   projectName,
@@ -32,68 +32,53 @@ export function TopBar({
   isPanelOpen,
   onTogglePanel,
   userType,
-  onExport,
+  toolbarHiddenForClients,
   onLogout,
 }: TopBarProps) {
   return (
-    <header className="bg-[#1e1e1e] text-gray-300 border-b border-gray-800">
-      <div className="relative flex items-center justify-between px-3 h-14">
-        {/* Left: Logo */}
-        <div className="flex items-center">
-          <button
-            onClick={onLogout}
-            className="hover:opacity-70 transition-opacity"
-            aria-label="Logout"
-            title="Logout"
-          >
-            <Logo size={42} variant="light" />
-          </button>
-        </div>
+    <header className="flex items-center gap-4 h-14 px-4 sm:px-6 bg-ground border-b border-rule">
+      <Wordmark size={22} href={userType === 'admin' ? '/admin/dashboard' : undefined} />
 
-        {/* Center: Title and viewport */}
-        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-3">
-          <span className="text-[11px] text-gray-300 font-bold truncate max-w-[250px]">
-            {projectName}
-          </span>
-          {userType === 'admin' && (
-            <span className="text-[11px] text-pink-400 font-medium">
-              ADMIN
-            </span>
-          )}
-          <span className="text-[11px] text-gray-500">
-            {viewportWidth}px
-          </span>
-        </div>
-
-        {/* Right: Controls */}
-        <div className="flex items-center gap-1">
-          {/* Version Switcher */}
+      <div className="flex items-center gap-3 min-w-0 ml-2">
+        <span className="text-[13px] leading-[18px] font-semibold text-ink truncate max-w-[220px]">
+          {projectName}
+        </span>
+        {versions.length > 1 && (
           <VersionSwitcher
             versions={versions}
             currentVersionId={currentVersionId}
             onChange={onVersionChange}
           />
+        )}
+        {userType === 'admin' && <span className="pill pill-solid hidden sm:inline-flex">Admin</span>}
+        {userType === 'admin' && toolbarHiddenForClients && (
+          <span className="pill pill-dashed hidden md:inline-flex" title="Clients see the prototype without this bar">
+            Hidden from clients
+          </span>
+        )}
+      </div>
 
-          {/* Divider */}
-          <div className="w-px h-4 bg-gray-700 mx-1" />
-
-          {/* Comments Toggle Button */}
-          <button
-            onClick={onTogglePanel}
-            className={`px-2 py-1 text-[11px] transition-colors flex items-center gap-1.5 ${
-              isPanelOpen
-                ? 'text-white'
-                : 'text-gray-400 hover:text-white'
-            }`}
-            aria-label={isPanelOpen ? 'Close comments panel' : 'Open comments panel'}
-            aria-expanded={isPanelOpen}
-          >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-            </svg>
-            <span>{commentCount}</span>
-          </button>
-        </div>
+      <div className="ml-auto flex items-center gap-2">
+        <span className="text-[12px] text-muted tabular-nums hidden md:inline mr-2">
+          {viewportWidth}px
+        </span>
+        <button
+          type="button"
+          onClick={onTogglePanel}
+          className="btn"
+          style={isPanelOpen ? { background: 'var(--subtle-on)' } : undefined}
+          aria-pressed={isPanelOpen}
+          aria-label={isPanelOpen ? 'Close comments and stop commenting' : 'Open comments and start commenting'}
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+          Comments
+          <span className="tabular-nums text-body">{commentCount}</span>
+        </button>
+        <button type="button" onClick={onLogout} className="btn btn-quiet">
+          Sign out
+        </button>
       </div>
     </header>
   );

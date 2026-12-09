@@ -11,6 +11,8 @@ interface ProjectRow {
   client_password: string;
   owner_id: string;
   created_at: string;
+  /** Added in migration 004; undefined until that migration runs */
+  show_client_toolbar?: boolean | null;
 }
 
 interface ProjectVersionRow {
@@ -45,6 +47,7 @@ export interface CreateProjectRequest {
 export interface UpdateProjectRequest {
   name?: string;
   clientPassword?: string;
+  showClientToolbar?: boolean;
 }
 
 /**
@@ -69,6 +72,7 @@ function rowsToProject(
     clientPassword: projectRow.client_password,
     ownerId: projectRow.owner_id,
     createdAt: projectRow.created_at,
+    showClientToolbar: projectRow.show_client_toolbar !== false,
     versions: versionRows.map((v) => ({
       id: v.id,
       label: v.label,
@@ -260,6 +264,12 @@ export async function updateProject(
   }
   if (request.clientPassword !== undefined) {
     updates.client_password = request.clientPassword;
+  }
+  if (request.showClientToolbar !== undefined) {
+    updates.show_client_toolbar = request.showClientToolbar;
+  }
+  if (Object.keys(updates).length === 0) {
+    throw new Error('Nothing to update');
   }
 
   const { error } = await supabase

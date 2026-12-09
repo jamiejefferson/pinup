@@ -32,38 +32,30 @@ export function ResetRequestsBanner({
   if (requests.length === 0) return null;
 
   return (
-    <section className="bg-orange-500/10 border border-orange-500/20 rounded-[var(--radius-lg)] p-5">
-      <h2 className="text-lg font-semibold text-orange-400 mb-3">
-        Password Reset Requests
-      </h2>
-      <div className="space-y-3">
+    <section className="card" style={{ borderColor: 'var(--accent)' }}>
+      <h2 className="t-section dot mb-4">Password reset requests</h2>
+      <div>
         {requests.map((req) => (
           <div
             key={req.id}
-            className="flex items-center justify-between bg-[var(--surface-card)] rounded-[var(--radius-md)] border border-[var(--border-subtle)] px-4 py-3"
+            className="flex items-center justify-between gap-4 py-3 border-t border-rule first:border-t-0"
           >
             <div>
-              <p className="font-medium text-[var(--text-primary)]">
-                {req.adminName}
-              </p>
-              <p className="text-sm text-[var(--text-secondary)]">
-                {req.adminEmail} &middot;{' '}
-                {new Date(req.createdAt).toLocaleString()}
+              <p className="t-control font-semibold text-ink">{req.adminName}</p>
+              <p className="t-meta">
+                {req.adminEmail} &middot; {new Date(req.createdAt).toLocaleString('en-GB')}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <Link
-                href={`/admin/super/admins/${req.adminId}`}
-                className="px-3 py-1.5 text-sm bg-orange-500 hover:bg-orange-600 text-white rounded-[var(--radius-md)] transition-colors"
-              >
-                Reset
+              <Link href={`/admin/super/admins/${req.adminId}`} className="btn btn-sm">
+                Reset password
               </Link>
               <button
                 onClick={() => handleDismiss(req.id)}
                 disabled={dismissing === req.id}
-                className="px-3 py-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-card-alt)] rounded-[var(--radius-md)] transition-colors disabled:opacity-50"
+                className="btn btn-sm btn-quiet"
               >
-                {dismissing === req.id ? 'Dismissing...' : 'Dismiss'}
+                {dismissing === req.id ? 'Dismissing…' : 'Dismiss'}
               </button>
             </div>
           </div>

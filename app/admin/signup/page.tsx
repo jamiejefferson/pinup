@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Logo } from '@/components/logo';
+import { Wordmark } from '@/components/wordmark';
 
 const ALLOWED_DOMAIN = 'eqtr.com';
 
@@ -69,150 +69,103 @@ export default function AdminSignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--surface-bg)] flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
-            <Logo size={80} />
+    <div className="min-h-screen bg-ground">
+      <div className="signin">
+        <Wordmark href="/" />
+        <h1 className="t-title-signin">Join PinUp</h1>
+        <p className="t-secondary mt-2 mb-8">Create your account to start managing prototypes.</p>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label htmlFor="name" className="field-label">
+              Your name
+            </label>
+            <input
+              id="name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Jane Smith"
+              required
+              autoComplete="name"
+              autoFocus
+              className="field"
+            />
           </div>
-          <h1 className="text-xl font-semibold text-[var(--text-primary)]">
-            Join PinUp
-          </h1>
-          <p className="text-[var(--text-secondary)] mt-1 text-sm">
-            Create your account to start managing prototypes
-          </p>
-        </div>
 
-        {/* Signup Form */}
-        <div className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] shadow-lg border border-[var(--border-subtle)] p-6">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Name */}
-            <div>
-              <label
-                htmlFor="name"
-                className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-              >
-                Your Name
-              </label>
-              <input
-                id="name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Jane Smith"
-                required
-                autoComplete="name"
-                autoFocus
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
-              />
+          <div>
+            <label htmlFor="email" className="field-label">
+              Work email
+            </label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={`you@${ALLOWED_DOMAIN}`}
+              required
+              autoComplete="email"
+              className="field"
+            />
+            <p className="field-hint">Use your @{ALLOWED_DOMAIN} address.</p>
+          </div>
+
+          <div>
+            <label htmlFor="password" className="field-label">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              required
+              autoComplete="new-password"
+              minLength={6}
+              className="field"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="confirmPassword" className="field-label">
+              Confirm password
+            </label>
+            <input
+              id="confirmPassword"
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="••••••••"
+              required
+              autoComplete="new-password"
+              minLength={6}
+              className="field"
+            />
+          </div>
+
+          {error && (
+            <div className="msg msg-error" role="alert">
+              {error}
             </div>
+          )}
 
-            {/* Email */}
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-              >
-                Work Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={`you@${ALLOWED_DOMAIN}`}
-                required
-                autoComplete="email"
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
-              />
-              <p className="text-xs text-[var(--text-secondary)] mt-1">
-                Must be an @{ALLOWED_DOMAIN} address
-              </p>
-            </div>
-
-            {/* Password */}
-            <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-              >
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                autoComplete="new-password"
-                minLength={6}
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
-              />
-            </div>
-
-            {/* Confirm Password */}
-            <div>
-              <label
-                htmlFor="confirmPassword"
-                className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-              >
-                Confirm Password
-              </label>
-              <input
-                id="confirmPassword"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                autoComplete="new-password"
-                minLength={6}
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
-              />
-            </div>
-
-            {/* Error Message */}
-            {error && (
-              <div className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-[var(--radius-md)] px-3 py-2">
-                {error}
-              </div>
+          <button type="submit" disabled={isLoading} className="btn btn-primary w-full">
+            {isLoading ? (
+              <>
+                <span className="spin" aria-hidden="true" />
+                Creating your account…
+              </>
+            ) : (
+              'Create account'
             )}
+          </button>
+        </form>
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full py-2.5 px-4 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:bg-[var(--accent-primary)]/50 text-white font-medium rounded-[var(--radius-md)] transition-colors disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {isLoading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Creating account...
-                </>
-              ) : (
-                'Create Account'
-              )}
-            </button>
-          </form>
-        </div>
-
-        {/* Sign In Link */}
-        <p className="text-center text-sm text-[var(--text-secondary)] mt-6">
+        <p className="t-secondary mt-8">
           Already have an account?{' '}
-          <Link
-            href="/admin/login"
-            className="text-[var(--accent-primary)] hover:underline"
-          >
+          <Link href="/admin/login" className="link-action">
             Sign in
-          </Link>
-        </p>
-
-        {/* Back Link */}
-        <p className="text-center text-sm text-[var(--text-secondary)] mt-2">
-          <Link href="/" className="hover:text-[var(--accent-primary)] transition-colors">
-            ← Back to home
           </Link>
         </p>
       </div>

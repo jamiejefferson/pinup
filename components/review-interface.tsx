@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Project, ProjectVersion, Comment, ElementClickData, AuthSession } from '@/types';
+import { ProjectVersion, Comment, ElementClickData, AuthSession } from '@/types';
+import type { PublicProject } from '@/types/project';
 import { TopBar } from './top-bar';
 import { PrototypeFrame } from './prototype-frame';
 import { CommentPanel } from './comment-panel';
@@ -10,7 +11,7 @@ import { AddCommentModal } from './add-comment-modal';
 import { DeleteConfirmDialog } from './delete-confirm-dialog';
 
 interface ReviewInterfaceProps {
-  project: Project;
+  project: PublicProject;
   currentVersion: ProjectVersion;
   session: AuthSession;
 }
@@ -25,6 +26,10 @@ export function ReviewInterface({
 }: ReviewInterfaceProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  // Admins always get the bar. Clients get it unless the admin has hidden it,
+  // in which case the client link shows the prototype on its own.
+  const showToolbar = session.userType === 'admin' || project.showClientToolbar;
   
   // State
   const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -37,11 +42,19 @@ export function ReviewInterface({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [deleteComment, setDeleteComment] = useState<Comment | null>(null);
   
+  // Shown when posting, deleting or exporting fails, so a failure is never silent
+  const [actionError, setActionError] = useState<string | null>(null);
+
   // Highlighted comment (when hovering in panel)
   const [highlightedCommentId, setHighlightedCommentId] = useState<string | null>(null);
+  const highlightTimer = useRef<number | null>(null);
 
   // Fetch comments
   const fetchComments = useCallback(async () => {
+    if (!showToolbar) {
+      setIsLoading(false);
+      return;
+    }
     try {
       setIsLoading(true);
       const response = await fetch(
@@ -59,7 +72,7 @@ export function ReviewInterface({
     } finally {
       setIsLoading(false);
     }
-  }, [project.id, currentVersion.id]);
+  }, [project.id, currentVersion.id, showToolbar]);
 
   // Load comments on mount and version change
   useEffect(() => {
@@ -113,15 +126,18 @@ export function ReviewInterface({
         }),
       });
 
-      if (response.ok) {
-        await fetchComments();
-        setIsAddModalOpen(false);
-        setClickData(null);
-        // Auto-open panel after adding comment
-        setIsPanelOpen(true);
+      if (!response.ok) {
+        throw new Error(`Failed to add comment: ${response.status}`);
       }
+      await fetchComments();
+      setIsAddModalOpen(false);
+      setClickData(null);
+      setActionError(null);
+      // Auto-open panel after adding comment
+      setIsPanelOpen(true);
     } catch (error) {
       console.error('Failed to add comment:', error);
+      setActionError('PinUp could not save your comment. Check your connection and post it again.');
     }
   };
 
@@ -132,12 +148,16 @@ export function ReviewInterface({
         method: 'DELETE',
       });
 
-      if (response.ok) {
-        await fetchComments();
-        setDeleteComment(null);
+      if (!response.ok) {
+        throw new Error(`Failed to delete comment: ${response.status}`);
       }
+      await fetchComments();
+      setDeleteComment(null);
+      setActionError(null);
     } catch (error) {
       console.error('Failed to delete comment:', error);
+      setDeleteComment(null);
+      setActionError('PinUp could not delete that comment. Try again in a moment.');
     }
   };
 
@@ -172,7 +192,7 @@ export function ReviewInterface({
       URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Failed to export:', error);
-      alert('Failed to export comments');
+      setActionError('PinUp could not export the comments. Try again in a moment.');
     }
   };
 
@@ -194,26 +214,52 @@ export function ReviewInterface({
       setIsPanelOpen(true);
     }
     // Clear highlight after animation
-    setTimeout(() => setHighlightedCommentId(null), 2000);
+    if (highlightTimer.current) window.clearTimeout(highlightTimer.current);
+    highlightTimer.current = window.setTimeout(() => setHighlightedCommentId(null), 2000);
   };
 
+  useEffect(() => () => {
+    if (highlightTimer.current) window.clearTimeout(highlightTimer.current);
+  }, []);
+
+  // Client link with the toolbar hidden: the prototype on its own, no comment layer
+  if (!showToolbar) {
+    return (
+      <div className="theme-dark h-screen flex">
+        <PrototypeFrame
+          url={currentVersion.url}
+          onElementClick={() => {}}
+          commentModeEnabled={false}
+          comments={[]}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="h-screen flex flex-col bg-[#1a1a1a]">
-      {/* Top Bar */}
+    <div className="theme-dark h-screen flex flex-col">
       <TopBar
         projectName={project.name}
         versions={project.versions}
         currentVersionId={currentVersion.id}
         onVersionChange={handleVersionChange}
         viewportWidth={viewportSize.width}
-        viewportHeight={viewportSize.height}
         commentCount={comments.length}
         isPanelOpen={isPanelOpen}
         onTogglePanel={() => setIsPanelOpen(!isPanelOpen)}
         userType={session.userType}
-        onExport={session.userType === 'admin' ? handleExport : undefined}
+        toolbarHiddenForClients={!project.showClientToolbar}
         onLogout={handleLogout}
       />
+
+      {actionError && (
+        <div className="px-4 sm:px-6 py-2 border-b border-rule flex items-center gap-3" role="alert">
+          <p className="msg msg-error flex-1 !py-2">{actionError}</p>
+          <button type="button" className="btn btn-sm" onClick={() => setActionError(null)}>
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">

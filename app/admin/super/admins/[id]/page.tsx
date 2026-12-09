@@ -32,5 +32,12 @@ export default async function AdminEditPage({ params }: AdminEditPageProps) {
   // Get this admin's projects
   const projects = await getProjectsByOwner(adminId);
 
-  return <AdminEditClient admin={admin} projects={projects} currentAdminId={session.adminId} />;
+  return (
+    <AdminEditClient
+      admin={admin}
+      projects={projects}
+      currentAdminId={session.adminId}
+      currentAdminName={session.name}
+    />
+  );
 }

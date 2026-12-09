@@ -33,9 +33,13 @@ export default async function ProjectPage({ params, searchParams }: ProjectPageP
     notFound();
   }
 
+  // The review screen runs in the browser, so leave the client password out of it
+  const { clientPassword: _omit, ...publicProject } = project;
+  void _omit;
+
   return (
     <ReviewInterface
-      project={project}
+      project={publicProject}
       currentVersion={currentVersion}
       session={session}
     />

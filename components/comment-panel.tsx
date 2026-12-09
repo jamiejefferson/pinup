@@ -17,7 +17,7 @@ interface CommentPanelProps {
 }
 
 /**
- * Dark comments panel inspired by Figma
+ * Comments panel, in the suite's dark mode. Desktop: a side rail. Mobile: a full-screen sheet.
  */
 export function CommentPanel({
   isOpen,
@@ -56,159 +56,90 @@ export function CommentPanel({
 
   if (!isOpen) return null;
 
+  const list = (interactive: boolean) => (
+    <div className="flex-1 overflow-y-auto p-4 space-y-3">
+      {isLoading ? (
+        <div className="flex items-center justify-center py-8" role="status" aria-label="Loading comments">
+          <span className="spinner" />
+        </div>
+      ) : comments.length === 0 ? (
+        <div className="py-10 px-2">
+          <p className="text-[14px] leading-5 font-semibold text-ink mb-1">No comments yet</p>
+          <p className="text-[13px] leading-[18px] font-light text-body">
+            Click anything in the prototype to pin a comment to it. Give feedback, ask a question or leave a note.
+          </p>
+        </div>
+      ) : (
+        comments.map((comment, index) => (
+          <div
+            key={comment.id}
+            ref={interactive && comment.id === highlightedCommentId ? highlightedRef : null}
+          >
+            <CommentCard
+              comment={comment}
+              number={index + 1}
+              canDelete={canDeleteComment(comment)}
+              isOwnComment={isOwnComment(comment)}
+              onDelete={() => onDeleteComment(comment)}
+              onHover={interactive ? () => onCommentHover(comment.id) : () => {}}
+              onHoverEnd={interactive ? () => onCommentHover(null) : () => {}}
+              isHighlighted={interactive && comment.id === highlightedCommentId}
+            />
+          </div>
+        ))
+      )}
+    </div>
+  );
+
+  const header = (
+    <div className="flex items-center justify-between px-4 h-12 border-b border-rule flex-none">
+      <h2 className="text-[17px] leading-6 font-semibold tracking-[-0.04em] text-ink">
+        Comments <span className="text-muted font-normal tabular-nums">{comments.length}</span>
+      </h2>
+      <button
+        type="button"
+        onClick={onClose}
+        className="p-1.5 -mr-1.5 rounded-full text-body hover:text-ink transition-colors"
+        aria-label="Close comments"
+      >
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  );
+
+  const footer = currentUser.type === 'admin' && onExport && comments.length > 0 && (
+    <div className="p-4 border-t border-rule flex-none">
+      <button type="button" onClick={onExport} className="btn w-full">
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        Export comments
+      </button>
+    </div>
+  );
+
   return (
     <>
-      {/* Desktop Panel */}
-      <div
+      {/* Desktop rail */}
+      <aside
         ref={panelRef}
-        className="hidden md:flex flex-col w-72 bg-[#2d2d2d] border-l border-gray-800"
+        className="hidden md:flex flex-col w-80 bg-rail border-l border-rule"
+        aria-label="Comments"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between p-3 border-b border-gray-700">
-          <span className="text-[11px] text-gray-300 font-medium">
-            Comments ({comments.length})
-          </span>
-          
-          {/* Close button */}
-          <button 
-            onClick={onClose}
-            className="p-1.5 text-gray-500 hover:text-gray-300 transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
+        {header}
+        {list(true)}
+        {footer}
+      </aside>
 
-        {/* Comments List */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-2">
-          {isLoading ? (
-            <div className="flex items-center justify-center py-8">
-              <div className="animate-spin w-5 h-5 border-2 border-pink-500 border-t-transparent rounded-full"></div>
-            </div>
-          ) : comments.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 px-4">
-              <div className="w-10 h-10 rounded-full bg-[#3d3d3d] flex items-center justify-center mb-4">
-                <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                </svg>
-              </div>
-              <p className="text-sm text-gray-400 text-center leading-relaxed">
-                Give feedback, ask a question, or just leave a note of appreciation. Click anywhere in the prototype to leave a comment.
-              </p>
-            </div>
-          ) : (
-            comments.map((comment, index) => (
-              <div
-                key={comment.id}
-                ref={comment.id === highlightedCommentId ? highlightedRef : null}
-              >
-                <CommentCard
-                  comment={comment}
-                  number={index + 1}
-                  canDelete={canDeleteComment(comment)}
-                  isOwnComment={isOwnComment(comment)}
-                  onDelete={() => onDeleteComment(comment)}
-                  onHover={() => onCommentHover(comment.id)}
-                  onHoverEnd={() => onCommentHover(null)}
-                  isHighlighted={comment.id === highlightedCommentId}
-                />
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Export Section (Admin only) */}
-        {currentUser.type === 'admin' && onExport && comments.length > 0 && (
-          <div className="p-3 border-t border-gray-700">
-            <button
-              onClick={onExport}
-              className="w-full bg-[#3d3d3d] hover:bg-[#4d4d4d] text-gray-300 py-2 px-3 rounded-md text-xs font-medium flex items-center justify-center gap-2 transition-colors"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-              Export Comments
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Mobile Overlay */}
-      <div
-        className={`fixed inset-0 z-50 md:hidden ${isOpen ? 'block' : 'hidden'}`}
-      >
-        {/* Backdrop */}
-        <div 
-          className="absolute inset-0 bg-black/60"
-          onClick={onClose}
-        />
-        
-        {/* Panel */}
-        <div className="absolute inset-x-0 bottom-0 top-0 bg-[#2d2d2d] flex flex-col">
-          {/* Header */}
-          <div className="flex items-center justify-between p-3 border-b border-gray-700">
-            <span className="text-sm text-gray-300 font-medium">
-              Comments ({comments.length})
-            </span>
-            <button
-              onClick={onClose}
-              className="p-1.5 text-gray-500 hover:text-gray-300 transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-
-          {/* Comments List */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-2">
-            {isLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <div className="animate-spin w-5 h-5 border-2 border-pink-500 border-t-transparent rounded-full"></div>
-              </div>
-            ) : comments.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 px-4">
-                <div className="w-10 h-10 rounded-full bg-[#3d3d3d] flex items-center justify-center mb-4">
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                  </svg>
-                </div>
-                <p className="text-sm text-gray-400 text-center">
-                  Click on the prototype to add a comment.
-                </p>
-              </div>
-            ) : (
-              comments.map((comment, index) => (
-                <CommentCard
-                  key={comment.id}
-                  comment={comment}
-                  number={index + 1}
-                  canDelete={canDeleteComment(comment)}
-                  isOwnComment={isOwnComment(comment)}
-                  onDelete={() => onDeleteComment(comment)}
-                  onHover={() => {}}
-                  onHoverEnd={() => {}}
-                  isHighlighted={false}
-                />
-              ))
-            )}
-          </div>
-
-          {/* Export Section (Admin only) */}
-          {currentUser.type === 'admin' && onExport && comments.length > 0 && (
-            <div className="p-3 border-t border-gray-700">
-              <button
-                onClick={onExport}
-                className="w-full bg-[#3d3d3d] hover:bg-[#4d4d4d] text-gray-300 py-2.5 px-3 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                Export Comments
-              </button>
-            </div>
-          )}
+      {/* Mobile sheet */}
+      <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Comments">
+        <div className="absolute inset-0 bg-black/60" onClick={onClose} />
+        <div className="absolute inset-0 bg-rail flex flex-col">
+          {header}
+          {list(false)}
+          {footer}
         </div>
       </div>
     </>

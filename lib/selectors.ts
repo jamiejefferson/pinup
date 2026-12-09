@@ -250,18 +250,18 @@ export function getIframeScript(): string {
         width: 24px;
         height: 24px;
         border-radius: 50%;
-        background: #ec4899;
-        border: 2px solid white;
-        color: white;
+        background: #EC055E;
+        border: 2px solid #FFFFFF;
+        color: #FFFFFF;
         font-size: 11px;
-        font-weight: bold;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-weight: 600;
+        font-family: 'Geist', system-ui, -apple-system, sans-serif;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         transform: translate(-50%, -50%);
-        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        box-shadow: 0 4px 16px rgba(17,17,17,0.24);
         transition: transform 0.15s, background 0.15s;
         z-index: 999999;
         pointer-events: auto;
@@ -270,8 +270,12 @@ export function getIframeScript(): string {
         transform: translate(-50%, -50%) scale(1.1);
       }
       .pinup-comment-dot.highlighted {
-        background: #f472b6;
+        border-color: #111111;
+        box-shadow: 0 0 0 2px #FFFFFF, 0 4px 16px rgba(17,17,17,0.24);
         transform: translate(-50%, -50%) scale(1.25);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pinup-comment-dot { transition: none; }
       }
     \`;
     (doc.head || doc.documentElement).appendChild(style);

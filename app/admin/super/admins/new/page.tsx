@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Logo } from '@/components/logo';
+import { Wordmark } from '@/components/wordmark';
 
 export default function NewAdminPage() {
   const router = useRouter();
@@ -46,34 +46,24 @@ export default function NewAdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--surface-bg)]">
-      {/* Header */}
-      <header className="bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-4">
-          <Link href="/admin/super/admins">
-            <Logo size={40} />
-          </Link>
-          <div>
-            <h1 className="text-lg font-semibold text-[var(--text-primary)]">
-              Create New Admin
-            </h1>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Add a new admin account to the system
-            </p>
-          </div>
-        </div>
+    <div className="min-h-screen">
+      <header className="app-header">
+        <Wordmark href="/admin/dashboard" />
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-2xl mx-auto px-4 py-8">
-        <div className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6">
+      <main className="app-main">
+        <div>
+          <Link href="/admin/super/admins" className="link t-secondary">
+            ← Back
+          </Link>
+          <h1 className="t-title mt-4">New admin</h1>
+          <p className="t-secondary mt-2">Add a new admin account to the system</p>
+        </div>
+
+        <div className="card max-w-[640px]">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Name */}
             <div>
-              <label
-                htmlFor="name"
-                className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-              >
+              <label htmlFor="name" className="field-label">
                 Name
               </label>
               <input
@@ -83,16 +73,12 @@ export default function NewAdminPage() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="John Smith"
                 required
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+                className="field"
               />
             </div>
 
-            {/* Email */}
             <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-              >
+              <label htmlFor="email" className="field-label">
                 Email
               </label>
               <input
@@ -102,16 +88,12 @@ export default function NewAdminPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="john@example.com"
                 required
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+                className="field"
               />
             </div>
 
-            {/* Password */}
             <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-              >
+              <label htmlFor="password" className="field-label">
                 Password
               </label>
               <input
@@ -122,57 +104,38 @@ export default function NewAdminPage() {
                 placeholder="••••••••"
                 required
                 minLength={8}
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+                className="field"
               />
-              <p className="text-xs text-[var(--text-secondary)] mt-1">
-                Must be at least 8 characters
-              </p>
+              <p className="field-hint">Must be at least 8 characters</p>
             </div>
 
-            {/* Super Admin Toggle */}
             <div className="flex items-center gap-3">
               <input
                 id="isSuperAdmin"
                 type="checkbox"
                 checked={isSuperAdmin}
                 onChange={(e) => setIsSuperAdmin(e.target.checked)}
-                className="w-4 h-4 rounded border-[var(--border-default)] bg-[var(--input-bg)] text-[var(--accent-primary)] focus:ring-[var(--accent-primary)]"
+                className="w-4 h-4 accent-[var(--ink)]"
               />
-              <label
-                htmlFor="isSuperAdmin"
-                className="text-sm text-[var(--text-primary)]"
-              >
+              <label htmlFor="isSuperAdmin" className="t-control text-ink">
                 Grant super admin privileges
               </label>
             </div>
 
-            {/* Error Message */}
-            {error && (
-              <div className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-[var(--radius-md)] px-3 py-2">
-                {error}
-              </div>
-            )}
+            {error && <div className="msg msg-error">{error}</div>}
 
-            {/* Actions */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border-subtle)]">
-              <Link
-                href="/admin/super/admins"
-                className="px-4 py-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium transition-colors"
-              >
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-rule">
+              <Link href="/admin/super/admins" className="btn btn-quiet">
                 Cancel
               </Link>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="px-4 py-2 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:bg-[var(--accent-primary)]/50 text-white font-medium rounded-[var(--radius-md)] transition-colors disabled:cursor-not-allowed flex items-center gap-2"
-              >
+              <button type="submit" disabled={isLoading} className="btn btn-primary">
                 {isLoading ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Creating...
+                    <span className="spin" aria-hidden="true" />
+                    Creating admin…
                   </>
                 ) : (
-                  'Create Admin'
+                  'Create admin'
                 )}
               </button>
             </div>

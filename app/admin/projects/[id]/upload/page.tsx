@@ -3,7 +3,7 @@
 import { useState, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Logo } from '@/components/logo';
+import { Wordmark } from '@/components/wordmark';
 
 export default function UploadVersionPage() {
   const router = useRouter();
@@ -132,46 +132,34 @@ export default function UploadVersionPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--surface-bg)]">
-      {/* Header */}
-      <header className="bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-4">
-          <Link href={`/admin/projects/${projectId}`}>
-            <Logo size={40} />
-          </Link>
-          <div>
-            <h1 className="text-lg font-semibold text-[var(--text-primary)]">
-              Upload New Version
-            </h1>
-            <p className="text-sm text-[var(--text-secondary)] font-mono">
-              /{projectId}
-            </p>
-          </div>
-        </div>
+    <div className="min-h-screen">
+      <header className="app-header">
+        <Wordmark href="/admin/dashboard" />
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-2xl mx-auto px-4 py-8">
-        <div className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6">
+      <main className="app-main">
+        <div>
+          <Link href={`/admin/projects/${projectId}`} className="link t-secondary">
+            ← Back
+          </Link>
+          <h1 className="t-title mt-4">Upload a new version</h1>
+          <p className="t-meta mt-2 font-mono">/{projectId}</p>
+        </div>
+
+        <div className="card max-w-[640px]">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* File Drop Zone */}
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
-                Prototype ZIP File
-              </label>
+              <span className="field-label">Prototype ZIP file</span>
               <div
                 onDrop={handleDrop}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onClick={() => fileInputRef.current?.click()}
-                className={`
-                  relative border-2 border-dashed rounded-[var(--radius-lg)] p-8 text-center cursor-pointer transition-all
-                  ${isDragging
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/5'
-                    : 'border-[var(--border-default)] hover:border-[var(--accent-primary)]/50'
-                  }
-                  ${file ? 'bg-[var(--accent-primary)]/5 border-[var(--accent-primary)]' : ''}
-                `}
+                className={`relative rounded-[16px] p-8 text-center cursor-pointer transition-colors ${
+                  isDragging || file
+                    ? 'border-[1.5px] border-solid border-ink bg-zone'
+                    : 'border-[1.5px] border-dashed border-outline hover:border-ink'
+                }`}
               >
                 <input
                   ref={fileInputRef}
@@ -188,36 +176,20 @@ export default function UploadVersionPage() {
 
                 {file ? (
                   <div>
-                    <svg
-                      className="w-12 h-12 mx-auto mb-3 text-[var(--accent-primary)]"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                    <p className="font-medium text-[var(--text-primary)]">
-                      {file.name}
-                    </p>
-                    <p className="text-sm text-[var(--text-secondary)] mt-1">
+                    <p className="t-body font-semibold">{file.name}</p>
+                    <p className="t-secondary mt-1">
                       {(file.size / 1024 / 1024).toFixed(2)} MB
                     </p>
-                    <p className="text-xs text-[var(--accent-primary)] mt-2">
-                      Click to change file
-                    </p>
+                    <p className="t-meta mt-3 underline underline-offset-[3px]">Click to change file</p>
                   </div>
                 ) : (
                   <div>
                     <svg
-                      className="w-12 h-12 mx-auto mb-3 text-[var(--text-secondary)]"
+                      className="w-10 h-10 mx-auto mb-3 text-muted"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
+                      aria-hidden="true"
                     >
                       <path
                         strokeLinecap="round"
@@ -226,27 +198,17 @@ export default function UploadVersionPage() {
                         d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
                       />
                     </svg>
-                    <p className="font-medium text-[var(--text-primary)]">
-                      Drop your ZIP file here
-                    </p>
-                    <p className="text-sm text-[var(--text-secondary)] mt-1">
-                      or click to browse
-                    </p>
-                    <p className="text-xs text-[var(--text-secondary)] mt-3">
-                      ZIP must contain an index.html file (max 50MB)
-                    </p>
+                    <p className="t-body font-semibold">Drop your ZIP file here</p>
+                    <p className="t-secondary mt-1">or click to browse</p>
+                    <p className="t-meta mt-3">ZIP must contain an index.html file (max 50MB)</p>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Version Label */}
             <div>
-              <label
-                htmlFor="label"
-                className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-              >
-                Version Label
+              <label htmlFor="label" className="field-label">
+                Version label
               </label>
               <input
                 id="label"
@@ -255,76 +217,55 @@ export default function UploadVersionPage() {
                 onChange={(e) => setLabel(e.target.value)}
                 placeholder="V1 - Initial Concept"
                 required
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+                className="field"
               />
-              <p className="text-xs text-[var(--text-secondary)] mt-1">
+              <p className="field-hint">
                 A descriptive label for this version (e.g., &quot;V2 - Post-feedback&quot;)
               </p>
             </div>
 
-            {/* Error Message */}
-            {error && (
-              <div className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-[var(--radius-md)] px-3 py-2">
-                {error}
-              </div>
-            )}
+            {error && <div className="msg msg-error">{error}</div>}
 
-            {/* Upload Progress */}
             {isUploading && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-[var(--text-secondary)]">
+              <div className="space-y-2" role="status">
+                <div className="flex items-center justify-between t-secondary">
+                  <span className="flex items-center gap-2">
+                    <span className="spinner" aria-hidden="true" />
                     {uploadProgress < 60 ? 'Uploading file...' : uploadProgress < 100 ? 'Processing...' : 'Done!'}
                   </span>
-                  <span className="text-[var(--text-primary)]">{uploadProgress}%</span>
+                  <span className="text-ink">{uploadProgress}%</span>
                 </div>
-                <div className="h-2 bg-[var(--surface-card-alt)] rounded-full overflow-hidden">
+                <div className="h-1 bg-zone rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[var(--accent-primary)] transition-all duration-300"
+                    className="h-full bg-ink transition-all duration-300"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
               </div>
             )}
 
-            {/* Actions */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border-subtle)]">
-              <Link
-                href={`/admin/projects/${projectId}`}
-                className="px-4 py-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium transition-colors"
-              >
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-rule">
+              <Link href={`/admin/projects/${projectId}`} className="btn btn-quiet">
                 Cancel
               </Link>
-              <button
-                type="submit"
-                disabled={isUploading || !file}
-                className="px-4 py-2 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:bg-[var(--accent-primary)]/50 text-white font-medium rounded-[var(--radius-md)] transition-colors disabled:cursor-not-allowed flex items-center gap-2"
-              >
+              <button type="submit" disabled={isUploading || !file} className="btn btn-primary">
                 {isUploading ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Uploading...
+                    <span className="spin" aria-hidden="true" />
+                    Uploading…
                   </>
                 ) : (
-                  <>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                    </svg>
-                    Upload Version
-                  </>
+                  'Upload version'
                 )}
               </button>
             </div>
           </form>
         </div>
 
-        {/* Help Text */}
-        <div className="mt-6 p-4 bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)]">
-          <h3 className="font-medium text-[var(--text-primary)] mb-2">
-            ZIP File Requirements
-          </h3>
-          <ul className="text-sm text-[var(--text-secondary)] space-y-1 list-disc list-inside">
-            <li>Must contain an <code className="text-[var(--accent-primary)]">index.html</code> file at the root</li>
+        <div className="toolbar max-w-[640px]">
+          <h2 className="t-kind mb-2">ZIP file requirements</h2>
+          <ul className="t-secondary space-y-1 list-disc list-inside">
+            <li>Must contain an <code className="t-mono text-ink">index.html</code> file at the root</li>
             <li>All assets (CSS, JS, images) should use relative paths</li>
             <li>Allowed file types: HTML, CSS, JS, images, fonts, video, audio</li>
             <li>Maximum file size: 50MB</li>

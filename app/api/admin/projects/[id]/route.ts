@@ -11,8 +11,9 @@ import { deleteProjectFiles } from '@/lib/uploads';
 import { logAdminActivity } from '@/lib/admins';
 
 interface UpdateProjectRequest {
-  name?: string;
-  clientPassword?: string;
+  name?: unknown;
+  clientPassword?: unknown;
+  showClientToolbar?: unknown;
 }
 
 /**
@@ -75,20 +76,43 @@ export async function PUT(
 
     const body: UpdateProjectRequest = await request.json();
 
-    // Validate client password if provided
-    if (body.clientPassword !== undefined && body.clientPassword.length < 4) {
-      return NextResponse.json(
-        { error: 'Client password must be at least 4 characters' },
-        { status: 400 }
-      );
+    // Only accept the fields we know, with the right types
+    const updates: { name?: string; clientPassword?: string; showClientToolbar?: boolean } = {};
+
+    if (body.name !== undefined) {
+      if (typeof body.name !== 'string' || !body.name.trim() || body.name.length > 200) {
+        return NextResponse.json({ error: 'Project name must be 1 to 200 characters' }, { status: 400 });
+      }
+      updates.name = body.name;
     }
 
-    const project = await updateProject(projectId, body);
+    if (body.clientPassword !== undefined) {
+      if (typeof body.clientPassword !== 'string' || body.clientPassword.length < 4 || body.clientPassword.length > 200) {
+        return NextResponse.json(
+          { error: 'Client password must be at least 4 characters' },
+          { status: 400 }
+        );
+      }
+      updates.clientPassword = body.clientPassword;
+    }
+
+    if (body.showClientToolbar !== undefined) {
+      if (typeof body.showClientToolbar !== 'boolean') {
+        return NextResponse.json({ error: 'showClientToolbar must be true or false' }, { status: 400 });
+      }
+      updates.showClientToolbar = body.showClientToolbar;
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: 'Nothing to update' }, { status: 400 });
+    }
+
+    const project = await updateProject(projectId, updates);
 
     // Log the activity
     await logAdminActivity(session.adminId, 'update_project', {
       projectId: project.id,
-      updates: Object.keys(body),
+      updates: Object.keys(updates),
     });
 
     return NextResponse.json({ success: true, project });

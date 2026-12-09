@@ -1,29 +1,22 @@
 import Link from 'next/link';
-import { Logo } from '@/components/logo';
+import { Wordmark } from '@/components/wordmark';
 
 /**
  * 404 Not Found page
  */
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[var(--surface-bg)] flex items-center justify-center p-4">
-      <div className="text-center">
-        <div className="flex justify-center mb-4">
-          <Logo size={64} />
-        </div>
-        <h1 className="text-4xl font-bold text-[var(--text-primary)] mb-2">
-          404
-        </h1>
-        <p className="text-[var(--text-secondary)] mb-6">
-          Project not found
+    <div className="min-h-screen bg-ground">
+      <main className="signin">
+        <Wordmark />
+        <h1 className="t-title-signin">We can&apos;t find that page</h1>
+        <p className="t-secondary mt-2 mb-8">
+          The project may have been renamed or removed. Check the link you were sent, or ask the person who shared it.
         </p>
-        <Link
-          href="/"
-          className="inline-block bg-[var(--action-primary)] text-[var(--action-primary-text)] px-6 py-3 rounded-[var(--radius-md)] font-semibold hover:opacity-90 transition-opacity"
-        >
-          ← Back to Projects
+        <Link href="/" className="btn">
+          Go to the home page
         </Link>
-      </div>
+      </main>
     </div>
   );
 }

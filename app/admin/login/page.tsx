@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Logo } from '@/components/logo';
+import { Wordmark } from '@/components/wordmark';
 import { AdminLoginResponse } from '@/types';
 
 function LoginForm() {
@@ -57,13 +57,9 @@ function LoginForm() {
   const emailFromUrl = searchParams.get('email');
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Email */}
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <label
-          htmlFor="email"
-          className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-        >
+        <label htmlFor="email" className="field-label">
           Email
         </label>
         <input
@@ -75,16 +71,12 @@ function LoginForm() {
           required
           autoComplete="email"
           autoFocus={!emailFromUrl}
-          className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+          className="field"
         />
       </div>
 
-      {/* Password */}
       <div>
-        <label
-          htmlFor="password"
-          className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
-        >
+        <label htmlFor="password" className="field-label">
           Password
         </label>
         <input
@@ -96,28 +88,24 @@ function LoginForm() {
           required
           autoComplete="current-password"
           autoFocus={!!emailFromUrl}
-          className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+          className="field"
         />
-      </div>
-
-      {/* Forgot Password */}
-      <div className="flex justify-end -mt-1">
         <button
           type="button"
           onClick={() => {
             setShowForgotPassword(!showForgotPassword);
             setForgotSuccess(false);
           }}
-          className="text-sm text-[var(--accent-primary)] hover:underline"
+          className="link t-meta mt-2"
         >
           Forgot password?
         </button>
       </div>
 
       {showForgotPassword && !forgotSuccess && (
-        <div className="bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 rounded-[var(--radius-md)] px-3 py-3 space-y-2">
-          <p className="text-sm text-[var(--text-secondary)]">
-            Enter your email to request a password reset from your team admin.
+        <div className="toolbar space-y-3">
+          <p className="t-secondary">
+            Enter your email and a team admin will reset your password.
           </p>
           <div className="flex gap-2">
             <input
@@ -125,7 +113,8 @@ function LoginForm() {
               value={forgotEmail}
               onChange={(e) => setForgotEmail(e.target.value)}
               placeholder="you@example.com"
-              className="flex-1 px-3 py-2 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+              aria-label="Email for password reset"
+              className="field flex-1"
             />
             <button
               type="button"
@@ -145,40 +134,34 @@ function LoginForm() {
                   setForgotLoading(false);
                 }
               }}
-              className="px-3 py-2 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:bg-[var(--accent-primary)]/50 text-white text-sm font-medium rounded-[var(--radius-md)] transition-colors disabled:cursor-not-allowed whitespace-nowrap"
+              className="btn"
             >
-              {forgotLoading ? 'Sending...' : 'Submit'}
+              {forgotLoading ? 'Sending…' : 'Send request'}
             </button>
           </div>
         </div>
       )}
 
       {forgotSuccess && (
-        <div className="text-sm text-green-400 bg-green-500/10 border border-green-500/20 rounded-[var(--radius-md)] px-3 py-2">
+        <div className="msg msg-good" role="status">
           Your request has been flagged. A team admin will reset your password.
         </div>
       )}
 
-      {/* Error Message */}
       {error && (
-        <div className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-[var(--radius-md)] px-3 py-2">
+        <div className="msg msg-error" role="alert">
           {error}
         </div>
       )}
 
-      {/* Submit Button */}
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="w-full py-2.5 px-4 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:bg-[var(--accent-primary)]/50 text-white font-medium rounded-[var(--radius-md)] transition-colors disabled:cursor-not-allowed flex items-center justify-center gap-2"
-      >
+      <button type="submit" disabled={isLoading} className="btn btn-primary w-full">
         {isLoading ? (
           <>
-            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            Signing in...
+            <span className="spin" aria-hidden="true" />
+            Signing in…
           </>
         ) : (
-          'Sign In'
+          'Sign in'
         )}
       </button>
     </form>
@@ -187,49 +170,28 @@ function LoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <div className="min-h-screen bg-[var(--surface-bg)] flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
-            <Logo size={80} />
-          </div>
-          <h1 className="text-xl font-semibold text-[var(--text-primary)]">
-            Admin Portal
-          </h1>
-          <p className="text-[var(--text-secondary)] mt-1 text-sm">
-            Sign in to manage your prototypes
-          </p>
-        </div>
+    <div className="min-h-screen bg-ground">
+      <div className="signin">
+        <Wordmark href="/" />
+        <h1 className="t-title-signin">Sign in to PinUp</h1>
+        <p className="t-secondary mt-2 mb-8">Manage your prototypes and the feedback on them.</p>
 
-        {/* Login Form */}
-        <div className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] shadow-lg border border-[var(--border-subtle)] p-6">
-          <Suspense fallback={
-            <div className="space-y-4">
-              <div className="h-[72px] bg-[var(--surface-card-alt)] rounded-[var(--radius-md)] animate-pulse" />
-              <div className="h-[72px] bg-[var(--surface-card-alt)] rounded-[var(--radius-md)] animate-pulse" />
-              <div className="h-[44px] bg-[var(--surface-card-alt)] rounded-[var(--radius-md)] animate-pulse" />
+        <Suspense
+          fallback={
+            <div className="space-y-5" aria-hidden="true">
+              <div className="h-[66px] bg-zone rounded-lg animate-pulse" />
+              <div className="h-[66px] bg-zone rounded-lg animate-pulse" />
+              <div className="h-[40px] bg-zone rounded-full animate-pulse" />
             </div>
-          }>
-            <LoginForm />
-          </Suspense>
-        </div>
+          }
+        >
+          <LoginForm />
+        </Suspense>
 
-        {/* Sign Up Link */}
-        <p className="text-center text-sm text-[var(--text-secondary)] mt-6">
-          Don&apos;t have an account?{' '}
-          <Link
-            href="/admin/signup"
-            className="text-[var(--accent-primary)] hover:underline"
-          >
+        <p className="t-secondary mt-8">
+          No account yet?{' '}
+          <Link href="/admin/signup" className="link-action">
             Sign up
-          </Link>
-        </p>
-
-        {/* Back Link */}
-        <p className="text-center text-sm text-[var(--text-secondary)] mt-2">
-          <Link href="/" className="hover:text-[var(--accent-primary)] transition-colors">
-            ← Back to home
           </Link>
         </p>
       </div>

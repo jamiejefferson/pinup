@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Uploaded and sample prototype builds are third-party bundles, not app source
+    "public/prototypes/**",
   ]),
 ]);
 

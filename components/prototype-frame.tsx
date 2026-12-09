@@ -156,31 +156,25 @@ export function PrototypeFrame({
   }, [highlightedCommentId, readyCount, iframeReady]);
 
   return (
-    <div className="relative flex-1 bg-[#1a1a1a]">
-      {/* Loading State */}
+    <div className="relative flex-1 bg-ground">
       {isLoading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#1a1a1a]">
-          <div className="text-center">
-            <div className="animate-spin w-6 h-6 border-2 border-pink-500 border-t-transparent rounded-full mx-auto mb-3"></div>
-            <p className="text-gray-500 text-sm">Loading prototype...</p>
+        <div className="absolute inset-0 flex items-center justify-center bg-ground" role="status">
+          <div className="flex items-center gap-3">
+            <span className="spinner" aria-hidden="true" />
+            <p className="text-[13px] font-light text-body">PinUp is loading the prototype…</p>
           </div>
         </div>
       )}
 
-      {/* Error State */}
       {error && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#1a1a1a]">
-          <div className="text-center max-w-md px-4">
-            <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-4">
-              <svg className="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
+        <div className="absolute inset-0 flex items-center justify-center bg-ground">
+          <div className="max-w-md px-4">
+            <div className="msg msg-error mb-4" role="alert">
+              <p className="font-semibold mb-1">The prototype did not load</p>
+              <p className="font-light text-body">{error}. Try again, and if it still fails, ask the person who sent you the link.</p>
             </div>
-            <h3 className="text-sm font-medium text-gray-200 mb-2">
-              Unable to load prototype
-            </h3>
-            <p className="text-gray-500 text-xs mb-4">{error}</p>
             <button
+              type="button"
               onClick={() => {
                 setIsLoading(true);
                 setError(null);
@@ -188,29 +182,30 @@ export function PrototypeFrame({
                   iframeRef.current.src = url;
                 }
               }}
-              className="px-4 py-2 bg-[#3d3d3d] hover:bg-[#454545] text-gray-300 rounded-md text-sm transition-colors"
+              className="btn"
             >
-              Try Again
+              Try again
             </button>
           </div>
         </div>
       )}
 
-      {/* Iframe */}
       <iframe
         ref={iframeRef}
         src={url}
         onLoad={handleLoad}
         onError={handleError}
-        className="w-full h-full border-0"
-        title="Prototype preview"
+        className="w-full h-full border-0 bg-white"
+        title="Prototype"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
       />
 
-      {/* Click Hint - only shown in comment mode */}
       {commentModeEnabled && !isLoading && !error && (
-        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-[#2d2d2d] text-gray-400 px-4 py-2 rounded-full text-xs border border-gray-700">
-          Click anywhere to add a comment
+        <div
+          className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full border border-[var(--subtle-line)] bg-ground px-4 py-2 text-[13px] text-ink"
+          style={{ boxShadow: 'var(--shadow-float)' }}
+        >
+          <span className="dot">Click anything to add a comment</span>
         </div>
       )}
     </div>

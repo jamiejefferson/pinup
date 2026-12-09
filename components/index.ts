@@ -1,10 +1,9 @@
 // Component exports for convenient imports
-export { Logo } from './logo';
+export { Wordmark } from './wordmark';
+export { AdminHeader } from './admin-header';
 export { TopBar } from './top-bar';
-export { ViewportIndicator } from './viewport-indicator';
 export { VersionSwitcher } from './version-switcher';
 export { PrototypeFrame } from './prototype-frame';
-export { CommentDot } from './comment-dot';
 export { CommentPanel } from './comment-panel';
 export { CommentCard } from './comment-card';
 export { AddCommentModal } from './add-comment-modal';

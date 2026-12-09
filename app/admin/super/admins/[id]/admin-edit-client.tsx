@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Logo } from '@/components/logo';
+import { AdminHeader } from '@/components/admin-header';
 import { Admin } from '@/types/admin';
 import { ProjectWithOwner } from '@/lib/projects-db';
 
@@ -11,12 +11,15 @@ interface AdminEditClientProps {
   admin: Admin;
   projects: ProjectWithOwner[];
   currentAdminId: string;
+  /** Signed-in super admin's name, for the header */
+  currentAdminName: string;
 }
 
 export function AdminEditClient({
   admin,
   projects,
   currentAdminId,
+  currentAdminName,
 }: AdminEditClientProps) {
   const router = useRouter();
   const [name, setName] = useState(admin.name);
@@ -88,84 +91,68 @@ export function AdminEditClient({
   };
 
   return (
-    <div className="min-h-screen bg-[var(--surface-bg)]">
-      {/* Header */}
-      <header className="bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-4">
-          <Link href="/admin/super/admins">
-            <Logo size={40} />
+    <div className="min-h-screen">
+      <AdminHeader name={currentAdminName} isSuperAdmin active="team" />
+
+      <main className="app-main">
+        <div>
+          <Link href="/admin/super/admins" className="link t-secondary">
+            ← Back
           </Link>
-          <div>
-            <h1 className="text-lg font-semibold text-[var(--text-primary)]">
-              Edit Admin
-            </h1>
-            <p className="text-sm text-[var(--text-secondary)]">{admin.email}</p>
-          </div>
+          <h1 className="t-title mt-4">Edit admin</h1>
+          <p className="t-secondary mt-2">{admin.email}</p>
         </div>
-      </header>
 
-      {/* Main Content */}
-      <main className="max-w-2xl mx-auto px-4 py-8 space-y-8">
-        {/* Admin Details */}
-        <div className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-6">
-            Account Details
-          </h2>
+        <section className="card max-w-[640px]">
+          <h2 className="t-section mb-6">Account details</h2>
 
-          {error && (
-            <div className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-[var(--radius-md)] px-3 py-2 mb-4">
-              {error}
-            </div>
-          )}
+          {error && <div className="msg msg-error mb-6">{error}</div>}
 
-          <div className="space-y-4">
-            {/* Name */}
+          <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
+              <label htmlFor="admin-name" className="field-label">
                 Name
               </label>
               <input
+                id="admin-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+                className="field"
               />
             </div>
 
-            {/* Email */}
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
+              <label htmlFor="admin-email" className="field-label">
                 Email
               </label>
               <input
+                id="admin-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+                className="field"
               />
             </div>
 
-            {/* New Password */}
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
-                New Password
+              <label htmlFor="admin-password" className="field-label">
+                New password
               </label>
               <input
+                id="admin-password"
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Leave blank to keep current password"
-                className="w-full px-3 py-2.5 bg-[var(--input-bg)] border border-[var(--border-default)] rounded-[var(--radius-md)] text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] focus:border-transparent transition-all"
+                className="field"
               />
               {newPassword && newPassword.length < 8 && (
-                <p className="text-xs text-red-400 mt-1">
-                  Password must be at least 8 characters
-                </p>
+                <p className="field-hint text-ink dot">Password must be at least 8 characters</p>
               )}
             </div>
 
-            {/* Toggles */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-3 pt-1">
               <div className="flex items-center gap-3">
                 <input
                   id="isActive"
@@ -173,12 +160,9 @@ export function AdminEditClient({
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
                   disabled={isSelf}
-                  className="w-4 h-4 rounded border-[var(--border-default)] bg-[var(--input-bg)] text-[var(--accent-primary)] focus:ring-[var(--accent-primary)] disabled:opacity-50"
+                  className="w-4 h-4 accent-[var(--ink)] disabled:opacity-50"
                 />
-                <label
-                  htmlFor="isActive"
-                  className={`text-sm ${isSelf ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'}`}
-                >
+                <label htmlFor="isActive" className={`t-control ${isSelf ? 'text-muted' : 'text-ink'}`}>
                   Account active
                   {isSelf && ' (cannot deactivate yourself)'}
                 </label>
@@ -191,131 +175,107 @@ export function AdminEditClient({
                   checked={isSuperAdmin}
                   onChange={(e) => setIsSuperAdmin(e.target.checked)}
                   disabled={isSelf}
-                  className="w-4 h-4 rounded border-[var(--border-default)] bg-[var(--input-bg)] text-[var(--accent-primary)] focus:ring-[var(--accent-primary)] disabled:opacity-50"
+                  className="w-4 h-4 accent-[var(--ink)] disabled:opacity-50"
                 />
-                <label
-                  htmlFor="isSuperAdmin"
-                  className={`text-sm ${isSelf ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'}`}
-                >
+                <label htmlFor="isSuperAdmin" className={`t-control ${isSelf ? 'text-muted' : 'text-ink'}`}>
                   Super admin privileges
                   {isSelf && ' (cannot demote yourself)'}
                 </label>
               </div>
             </div>
 
-            {/* Save Button */}
-            <div className="pt-4">
+            <div className="pt-2">
               <button
                 onClick={handleSave}
                 disabled={isSaving || (newPassword.length > 0 && newPassword.length < 8)}
-                className="px-4 py-2 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-50 text-white font-medium rounded-[var(--radius-md)] transition-colors"
+                className="btn btn-primary"
               >
-                {isSaving ? 'Saving...' : 'Save Changes'}
+                {isSaving ? (
+                  <>
+                    <span className="spin" aria-hidden="true" />
+                    Saving…
+                  </>
+                ) : (
+                  'Save changes'
+                )}
               </button>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Projects */}
-        <div className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-4">
-            Projects ({projects.length})
-          </h2>
+        <section>
+          <h2 className="t-section mb-4">Projects ({projects.length})</h2>
 
           {projects.length === 0 ? (
-            <p className="text-[var(--text-secondary)]">
-              This admin hasn&apos;t created any projects yet.
-            </p>
+            <p className="t-secondary">This admin hasn&apos;t created any projects yet.</p>
           ) : (
-            <div className="space-y-2">
+            <ul className="border-t border-rule max-w-[640px]">
               {projects.map((project) => (
-                <div
-                  key={project.id}
-                  className="flex items-center justify-between p-3 bg-[var(--surface-card-alt)] rounded-[var(--radius-md)]"
-                >
+                <li key={project.id} className="flex items-center justify-between py-4 border-b border-rule">
                   <div>
-                    <p className="font-medium text-[var(--text-primary)]">
-                      {project.name}
-                    </p>
-                    <p className="text-sm text-[var(--text-secondary)] font-mono">
-                      /{project.id}
-                    </p>
+                    <p className="t-control font-semibold text-ink">{project.name}</p>
+                    <p className="t-meta font-mono">/{project.id}</p>
                   </div>
-                  <span className="px-2 py-0.5 bg-[var(--surface-card)] text-[var(--text-secondary)] text-xs rounded">
+                  <span className="pill pill-plain">
                     {project.versions.length} version{project.versions.length !== 1 ? 's' : ''}
                   </span>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
-        </div>
+        </section>
 
-        {/* Danger Zone */}
         {!isSelf && (
-          <div className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-red-500/20 p-6">
-            <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-2">
-              Danger Zone
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)] mb-4">
+          <section className="card max-w-[640px]">
+            <h2 className="t-section mb-2">Delete this admin</h2>
+            <p className="t-secondary mb-4">
               Deleting this admin will remove their account. Their projects will remain but
               will need to be reassigned.
             </p>
 
             {showDeleteConfirm ? (
               <div className="flex items-center gap-3">
-                <button
-                  onClick={handleDelete}
-                  disabled={isDeleting}
-                  className="px-4 py-2 bg-red-500 hover:bg-red-600 disabled:opacity-50 text-white font-medium rounded-[var(--radius-md)] transition-colors"
-                >
-                  {isDeleting ? 'Deleting...' : 'Yes, Delete Admin'}
+                <button onClick={handleDelete} disabled={isDeleting} className="btn">
+                  {isDeleting ? (
+                    <>
+                      <span className="spin" aria-hidden="true" />
+                      Deleting admin…
+                    </>
+                  ) : (
+                    'Yes, delete admin'
+                  )}
                 </button>
-                <button
-                  onClick={() => setShowDeleteConfirm(false)}
-                  className="px-4 py-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium transition-colors"
-                >
+                <button onClick={() => setShowDeleteConfirm(false)} className="btn btn-quiet">
                   Cancel
                 </button>
               </div>
             ) : (
-              <button
-                onClick={() => setShowDeleteConfirm(true)}
-                className="px-4 py-2 border border-red-500/30 text-red-400 hover:bg-red-500/10 font-medium rounded-[var(--radius-md)] transition-colors"
-              >
-                Delete Admin
+              <button onClick={() => setShowDeleteConfirm(true)} className="btn">
+                Delete admin
               </button>
             )}
-          </div>
+          </section>
         )}
 
-        {/* Account Info */}
-        <div className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-4">
-            Account Info
-          </h2>
-          <dl className="space-y-3 text-sm">
-            <div className="flex justify-between">
-              <dt className="text-[var(--text-secondary)]">Created</dt>
-              <dd className="text-[var(--text-primary)]">
-                {new Date(admin.createdAt).toLocaleDateString()}
+        <section className="max-w-[640px]">
+          <h2 className="t-section mb-4">Account info</h2>
+          <dl className="t-secondary border-t border-rule">
+            <div className="flex justify-between py-3 border-b border-rule">
+              <dt className="text-muted">Created</dt>
+              <dd className="text-ink">{new Date(admin.createdAt).toLocaleDateString()}</dd>
+            </div>
+            <div className="flex justify-between py-3 border-b border-rule">
+              <dt className="text-muted">Last login</dt>
+              <dd className="text-ink">
+                {admin.lastLoginAt ? new Date(admin.lastLoginAt).toLocaleDateString() : 'Never'}
               </dd>
             </div>
-            <div className="flex justify-between">
-              <dt className="text-[var(--text-secondary)]">Last Login</dt>
-              <dd className="text-[var(--text-primary)]">
-                {admin.lastLoginAt
-                  ? new Date(admin.lastLoginAt).toLocaleDateString()
-                  : 'Never'}
-              </dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-[var(--text-secondary)]">Admin ID</dt>
-              <dd className="text-[var(--text-primary)] font-mono text-xs">
-                {admin.id}
-              </dd>
+            <div className="flex justify-between py-3 border-b border-rule">
+              <dt className="text-muted">Admin ID</dt>
+              <dd className="text-ink t-mono">{admin.id}</dd>
             </div>
           </dl>
-        </div>
+        </section>
       </main>
     </div>
   );

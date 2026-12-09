@@ -11,6 +11,7 @@ interface ProjectRow {
   client_password: string;
   owner_id: string;
   created_at: string;
+  show_client_toolbar?: boolean | null;
 }
 
 interface ProjectVersionRow {
@@ -66,6 +67,7 @@ export async function getAllProjects(): Promise<Project[]> {
     id: project.id,
     name: project.name,
     clientPassword: project.client_password,
+    showClientToolbar: project.show_client_toolbar !== false,
     versions: (versionsByProject.get(project.id) || []).map((v) => ({
       id: v.id,
       label: v.label,
@@ -124,6 +126,7 @@ export async function getProject(projectId: string): Promise<Project | undefined
     id: project.id,
     name: project.name,
     clientPassword: project.client_password,
+    showClientToolbar: project.show_client_toolbar !== false,
     versions: (versionsData as ProjectVersionRow[]).map((v) => ({
       id: v.id,
       label: v.label,

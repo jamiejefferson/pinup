@@ -2,9 +2,9 @@ import { redirect } from 'next/navigation';
 import { getAdminSession } from '@/lib/auth';
 import { getProjectsByOwner, getAllProjects } from '@/lib/projects-db';
 import { getAllAdmins, getPendingResetRequests } from '@/lib/admins';
-import { Logo } from '@/components/logo';
+import { AdminHeader } from '@/components/admin-header';
 import Link from 'next/link';
-import { Admin, PasswordResetRequest } from '@/types/admin';
+import { Admin } from '@/types/admin';
 import { ResetRequestsBanner } from './reset-requests-banner';
 
 // Force dynamic rendering
@@ -22,70 +22,29 @@ function getInitials(name: string): string {
 }
 
 /**
- * Generate a consistent color based on name
- */
-function getAvatarColor(name: string): string {
-  const colors = [
-    'bg-pink-500',
-    'bg-purple-500',
-    'bg-blue-500',
-    'bg-cyan-500',
-    'bg-teal-500',
-    'bg-green-500',
-    'bg-orange-500',
-    'bg-red-500',
-  ];
-  
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  
-  return colors[Math.abs(hash) % colors.length];
-}
-
-/**
  * Team member row component
  */
 function TeamMemberRow({ admin, currentAdminId }: { admin: Admin; currentAdminId: string }) {
   const initials = getInitials(admin.name);
-  const avatarColor = getAvatarColor(admin.name);
   const isCurrentUser = admin.id === currentAdminId;
-  
+
   return (
-    <div className="flex items-center justify-between p-3 hover:bg-[var(--surface-card-alt)] rounded-[var(--radius-md)] transition-colors">
-      <div className="flex items-center gap-3">
-        <div className={`w-9 h-9 ${avatarColor} rounded-full flex items-center justify-center text-white font-medium text-sm`}>
+    <div className="flex items-center justify-between gap-4 py-4 border-b border-rule">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-9 h-9 flex-none bg-ink text-ground rounded-full flex items-center justify-center t-meta font-semibold">
           {initials}
         </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-[var(--text-primary)]">
-              {admin.name}
-            </span>
-            {isCurrentUser && (
-              <span className="px-1.5 py-0.5 bg-[var(--accent-primary)]/20 text-[var(--accent-primary)] text-xs rounded">
-                You
-              </span>
-            )}
-            {admin.isSuperAdmin && (
-              <span className="px-1.5 py-0.5 bg-purple-500/20 text-purple-400 text-xs rounded">
-                Super Admin
-              </span>
-            )}
-            {!admin.isActive && (
-              <span className="px-1.5 py-0.5 bg-red-500/20 text-red-400 text-xs rounded">
-                Inactive
-              </span>
-            )}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="t-control font-semibold text-ink">{admin.name}</span>
+            {isCurrentUser && <span className="pill pill-accent">You</span>}
+            {admin.isSuperAdmin && <span className="pill pill-solid">Super admin</span>}
+            {!admin.isActive && <span className="pill pill-dashed">Inactive</span>}
           </div>
-          <p className="text-sm text-[var(--text-secondary)]">{admin.email}</p>
+          <p className="t-meta truncate">{admin.email}</p>
         </div>
       </div>
-      <Link
-        href={`/admin/super/admins/${admin.id}`}
-        className="px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-card)] rounded-[var(--radius-md)] transition-colors"
-      >
+      <Link href={`/admin/super/admins/${admin.id}`} className="btn btn-sm">
         Edit
       </Link>
     </div>
@@ -111,133 +70,63 @@ export default async function AdminDashboardPage() {
     : [];
 
   return (
-    <div className="min-h-screen bg-[var(--surface-bg)]">
-      {/* Header */}
-      <header className="bg-[var(--surface-card)] border-b border-[var(--border-subtle)]">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/">
-              <Logo size={40} />
-            </Link>
-            <div>
-              <h1 className="text-lg font-semibold text-[var(--text-primary)]">
-                Dashboard
-              </h1>
-              <p className="text-sm text-[var(--text-secondary)]">
-                Welcome, {session.name}
-                {session.isSuperAdmin && (
-                  <span className="ml-2 px-1.5 py-0.5 bg-purple-500/20 text-purple-400 text-xs rounded">
-                    Super Admin
-                  </span>
-                )}
-              </p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-ground">
+      <AdminHeader name={session.name} isSuperAdmin={session.isSuperAdmin} active="projects" />
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/admin/guide"
-              className="px-3 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-card-alt)] rounded-[var(--radius-md)] transition-colors flex items-center gap-1.5"
-              title="Getting Started Guide"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Guide
-            </Link>
-            <Link
-              href="/admin/projects/new"
-              className="px-4 py-2 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-sm font-medium rounded-[var(--radius-md)] transition-colors"
-            >
-              + New Project
-            </Link>
-            <form action="/api/admin/auth/logout" method="POST">
-              <button
-                type="submit"
-                className="px-3 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-card-alt)] rounded-[var(--radius-md)] transition-colors"
-              >
-                Sign Out
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 py-8 space-y-10">
-        {/* Password Reset Requests (Super Admin Only) */}
+      <main className="app-main">
         {session.isSuperAdmin && resetRequests.length > 0 && (
           <ResetRequestsBanner requests={resetRequests} />
         )}
 
-        {/* Projects Section */}
         <section>
-          <div className="mb-6">
-            <h2 className="text-xl font-semibold text-[var(--text-primary)]">
-              {session.isSuperAdmin ? 'All Projects' : 'Your Projects'}
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)] mt-1">
-              {projects.length} project{projects.length !== 1 ? 's' : ''}
-            </p>
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <div>
+              <h1 className="t-title">{session.isSuperAdmin ? 'All projects' : 'Your projects'}</h1>
+              <p className="t-meta mt-1">
+                {projects.length} project{projects.length !== 1 ? 's' : ''}
+              </p>
+            </div>
+            {projects.length > 0 && (
+              <Link href="/admin/projects/new" className="btn btn-primary">
+                New project
+              </Link>
+            )}
           </div>
 
           {projects.length === 0 ? (
-            <div className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-12 text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[var(--surface-card-alt)] flex items-center justify-center">
-                <svg
-                  className="w-8 h-8 text-[var(--text-secondary)]"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-lg font-medium text-[var(--text-primary)] mb-2">
-                No projects yet
-              </h3>
-              <p className="text-[var(--text-secondary)] mb-6">
+            <div className="card text-center py-12">
+              <h2 className="t-section mb-2">No projects yet</h2>
+              <p className="t-secondary mb-6">
                 Create your first project to start collecting feedback on your prototypes.
               </p>
-              <Link
-                href="/admin/projects/new"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white font-medium rounded-[var(--radius-md)] transition-colors"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                Create Project
+              <Link href="/admin/projects/new" className="btn btn-primary">
+                Create project
               </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {projects.map((project) => (
-                <div
-                  key={project.id}
-                  className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-5 hover:border-[var(--accent-primary)] transition-colors group"
-                >
-                  <div className="flex items-start justify-between mb-3">
+                <div key={project.id} className="card flex flex-col gap-3">
+                  <div className="flex items-start justify-between gap-3">
                     <Link
                       href={`/admin/projects/${project.id}`}
-                      className="font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors"
+                      className="t-section hover:underline underline-offset-4"
                     >
                       {project.name}
                     </Link>
-                    <span className="px-2 py-0.5 bg-[var(--surface-card-alt)] text-[var(--text-secondary)] text-xs rounded">
+                    <span className="pill pill-plain flex-none">
                       {project.versions.length} version{project.versions.length !== 1 ? 's' : ''}
                     </span>
                   </div>
-                  <p className="text-sm text-[var(--text-secondary)] mb-3 font-mono">
-                    /{project.id}
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <p className="t-mono text-muted">/{project.id}</p>
+                  {project.showClientToolbar === false && (
+                    <div>
+                      <span className="pill pill-dashed">Toolbar hidden</span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between mt-auto pt-1">
+                    <span className="t-meta flex items-center gap-1.5">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -246,20 +135,17 @@ export default async function AdminDashboardPage() {
                         />
                       </svg>
                       {project.clientPassword.slice(0, 3)}***
-                    </div>
+                    </span>
                     <div className="flex items-center gap-2">
                       <a
                         href={`/${project.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2 py-1 text-xs text-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/10 rounded transition-colors"
+                        className="btn btn-sm btn-quiet"
                       >
                         View
                       </a>
-                      <Link
-                        href={`/admin/projects/${project.id}`}
-                        className="px-2 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-card-alt)] rounded transition-colors"
-                      >
+                      <Link href={`/admin/projects/${project.id}`} className="btn btn-sm">
                         Manage
                       </Link>
                     </div>
@@ -270,58 +156,35 @@ export default async function AdminDashboardPage() {
           )}
         </section>
 
-        {/* Team Members Section (Super Admin Only) */}
         {session.isSuperAdmin && (
           <section>
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-end justify-between gap-4 mb-4">
               <div>
-                <h2 className="text-xl font-semibold text-[var(--text-primary)]">
-                  Team Members
-                </h2>
-                <p className="text-sm text-[var(--text-secondary)] mt-1">
+                <h2 className="t-section">Team members</h2>
+                <p className="t-meta mt-1">
                   {teamMembers.length} user{teamMembers.length !== 1 ? 's' : ''}
                 </p>
               </div>
-              <Link
-                href="/admin/super/admins/new"
-                className="px-4 py-2 bg-[var(--surface-card)] hover:bg-[var(--surface-card-alt)] text-[var(--text-primary)] text-sm font-medium rounded-[var(--radius-md)] border border-[var(--border-subtle)] transition-colors flex items-center gap-2"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                Add User
+              <Link href="/admin/super/admins/new" className="btn">
+                Add user
               </Link>
             </div>
 
-            <div className="bg-[var(--surface-card)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
-              {teamMembers.length === 0 ? (
-                <div className="p-8 text-center">
-                  <p className="text-[var(--text-secondary)]">
-                    No team members yet
-                  </p>
-                </div>
-              ) : (
-                <div className="p-2">
-                  {teamMembers.map((admin) => (
-                    <TeamMemberRow
-                      key={admin.id}
-                      admin={admin}
-                      currentAdminId={session.adminId}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
+            {teamMembers.length === 0 ? (
+              <p className="t-secondary py-4">No team members yet.</p>
+            ) : (
+              <div className="border-t border-rule">
+                {teamMembers.map((admin) => (
+                  <TeamMemberRow key={admin.id} admin={admin} currentAdminId={session.adminId} />
+                ))}
+              </div>
+            )}
 
-            {/* Activity Log Link */}
-            <div className="mt-4 text-center">
-              <Link
-                href="/admin/super/activity"
-                className="text-sm text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors"
-              >
-                View activity log →
+            <p className="mt-4">
+              <Link href="/admin/super/activity" className="link t-secondary">
+                View the activity log
               </Link>
-            </div>
+            </p>
           </section>
         )}
       </main>
