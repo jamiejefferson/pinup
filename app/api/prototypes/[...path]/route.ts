@@ -35,6 +35,35 @@ function getMimeType(filename: string): string {
   return MIME_TYPES[ext] || 'application/octet-stream';
 }
 
+// Storage layout is <projectId>/<versionId>/<file path>. Anything else is refused.
+const PROJECT_SEGMENT = /^[a-z0-9-]+$/;
+const VERSION_SEGMENT = /^v\d+$/;
+// File and folder names inside a prototype build. Blocks traversal ("." and ".."),
+// percent signs (which the storage client would decode again into "../"),
+// query and fragment characters, backslashes and control characters.
+const UNSAFE_SEGMENT = /[%?#\\\u0000-\u001f\u007f]/;
+
+function isSafePath(segments: string[]): boolean {
+  if (segments.length < 3) return false;
+  const [projectId, versionId, ...fileSegments] = segments;
+  if (!PROJECT_SEGMENT.test(projectId) || !VERSION_SEGMENT.test(versionId)) return false;
+  return fileSegments.every(
+    (segment) =>
+      segment.length > 0 &&
+      segment.length <= 255 &&
+      segment !== '.' &&
+      segment !== '..' &&
+      !UNSAFE_SEGMENT.test(segment)
+  );
+}
+
+function notFound() {
+  return NextResponse.json(
+    { error: 'File not found' },
+    { status: 404, headers: { 'X-Content-Type-Options': 'nosniff' } }
+  );
+}
+
 /**
  * GET /api/prototypes/[projectId]/[versionId]/[...filepath]
  * Proxies prototype files from Supabase Storage to maintain same-origin
@@ -46,43 +75,38 @@ export async function GET(
 ) {
   try {
     const { path: pathSegments } = await params;
-    
-    if (!pathSegments || pathSegments.length < 2) {
-      return NextResponse.json(
-        { error: 'Invalid path' },
-        { status: 400 }
-      );
+
+    // The storage client builds its request URL from this path as plain text, and
+    // the URL parser then resolves "%2e%2e" as "..". An unchecked path could climb
+    // out of the bucket and reach the database with the service role key.
+    if (!pathSegments || !isSafePath(pathSegments)) {
+      return notFound();
     }
 
-    // Reconstruct the storage path
-    const storagePath = pathSegments.join('/');
-    
+    // Encode each segment so nothing in a file name can change the request URL
+    const storagePath = pathSegments.map(encodeURIComponent).join('/');
+
     const supabase = getSupabase();
-    
-    // Download the file from Supabase Storage
+
     const { data, error } = await supabase.storage
       .from(STORAGE_BUCKET)
       .download(storagePath);
 
     if (error) {
-      console.error(`Failed to fetch from storage [${storagePath}]:`, error);
-      return NextResponse.json(
-        { error: 'File not found', path: storagePath, detail: error.message },
-        { status: 404 }
-      );
+      console.error(`Failed to fetch prototype file [${pathSegments.join('/')}]:`, error.message);
+      return notFound();
     }
 
-    // Get the file content
     const arrayBuffer = await data.arrayBuffer();
     const filename = pathSegments[pathSegments.length - 1];
     const contentType = getMimeType(filename);
 
-    // Return the file with appropriate headers
     return new NextResponse(arrayBuffer, {
       status: 200,
       headers: {
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff',
       },
     });
   } catch (error) {

@@ -17,44 +17,34 @@ import {
 import { signSessionToken, verifySessionToken } from '@/lib/session-token';
 
 /**
- * Get the admin password from environment
- * @deprecated Use admin authentication instead
+ * Compare two strings in constant time, so response timing does not leak how
+ * much of a guessed password was right.
  */
-export function getAdminPassword(): string {
-  const password = process.env.PINUP_ADMIN_PASSWORD;
-  if (!password) {
-    throw new Error('PINUP_ADMIN_PASSWORD environment variable is not set');
+function safeEqual(a: string, b: string): boolean {
+  const encoder = new TextEncoder();
+  const left = encoder.encode(a);
+  const right = encoder.encode(b);
+  let diff = left.length ^ right.length;
+  const length = Math.max(left.length, right.length);
+  for (let i = 0; i < length; i++) {
+    diff |= (left[i] ?? 0) ^ (right[i] ?? 0);
   }
-  return password;
+  return diff === 0;
 }
 
 /**
- * Validate a password for a given project (client login)
- * Returns the user type if valid, null if invalid
- * 
- * Note: Admin password via PINUP_ADMIN_PASSWORD is deprecated.
- * Use the admin login system instead.
+ * Validate a client password for a project.
+ * Admins sign in through /admin/login; the old shared PINUP_ADMIN_PASSWORD is no
+ * longer accepted, because it opened every project with admin rights.
  */
 export async function validatePassword(
   projectId: string,
   password: string
 ): Promise<UserType | null> {
-  // Check legacy admin password first (for backward compatibility)
-  try {
-    const adminPassword = getAdminPassword();
-    if (password === adminPassword) {
-      return 'admin';
-    }
-  } catch {
-    // Admin password not configured, continue to check project password
-  }
-
-  // Check project-specific client password
   const project = await getProject(projectId);
-  if (project && password === project.clientPassword) {
+  if (project && safeEqual(password, project.clientPassword)) {
     return 'client';
   }
-
   return null;
 }
 

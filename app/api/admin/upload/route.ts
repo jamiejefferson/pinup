@@ -19,12 +19,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Filename is required' }, { status: 400 });
     }
 
-    const tempPath = `temp-uploads/${crypto.randomUUID()}/${filename}`;
+    // Keep only a plain base name; anything with a path or odd characters becomes upload.zip
+    const baseName = filename.split(/[\\/]/).pop() || '';
+    const safeName = /^[A-Za-z0-9._-]{1,200}\.zip$/i.test(baseName) && !baseName.includes('..')
+      ? baseName
+      : 'upload.zip';
+    const tempPath = `temp-uploads/${crypto.randomUUID()}/${safeName}`;
     const supabase = getSupabase();
 
     const { data, error } = await supabase.storage
       .from('Prototypes')
-      .createSignedUploadUrl(tempPath, { upsert: true });
+      .createSignedUploadUrl(tempPath);
 
     if (error) {
       console.error('Failed to create signed upload URL:', error);

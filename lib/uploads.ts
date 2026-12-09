@@ -62,6 +62,10 @@ const MIME_TYPES: Record<string, string> = {
 
 // Maximum file size (50MB)
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
+// A ZIP can expand far beyond its own size; cap what we unpack so one upload
+// cannot exhaust the function's memory.
+const MAX_UNPACKED_SIZE = 300 * 1024 * 1024;
+const MAX_FILE_COUNT = 5000;
 
 /**
  * Get MIME type for a file
@@ -85,13 +89,23 @@ function isAllowedFile(filename: string): boolean {
  * Sanitize path to prevent directory traversal
  */
 function sanitizePath(filePath: string): string {
-  // Remove any leading slashes or dots
-  let sanitized = filePath.replace(/^[./\\]+/, '');
-  // Remove any path traversal attempts
-  sanitized = sanitized.replace(/\.\./g, '');
-  // Normalize path separators
-  sanitized = sanitized.replace(/\\/g, '/');
-  return sanitized;
+  // Normalise separators, then rebuild the path from its safe segments only.
+  // Segments with "%", "?", "#" or control characters are refused outright: the
+  // storage client puts the path into a URL as plain text, so "%2e%2e" would be
+  // read as ".." and could write outside this version's folder.
+  const segments = filePath.replace(/\\/g, '/').split('/');
+  const safe: string[] = [];
+  for (const segment of segments) {
+    if (!segment || segment === '.' || segment === '..') continue;
+    if (/[%?#\u0000-\u001f\u007f]/.test(segment)) return '';
+    safe.push(segment);
+  }
+  return safe.join('/');
+}
+
+/** Encode each path segment so a file name cannot change the storage request URL */
+function encodeStoragePath(storagePath: string): string {
+  return storagePath.split('/').map(encodeURIComponent).join('/');
 }
 
 /**
@@ -117,9 +131,19 @@ export async function extractPrototype(
   const htmlFiles: string[] = [];
   const uploadedFiles: string[] = [];
 
+  validateFileSize(zipBuffer.length);
+
   try {
     const zip = new AdmZip(zipBuffer);
     const entries = zip.getEntries();
+
+    if (entries.length > MAX_FILE_COUNT) {
+      throw new Error(`The ZIP holds ${entries.length} files. PinUp accepts up to ${MAX_FILE_COUNT}.`);
+    }
+    const unpackedSize = entries.reduce((total, entry) => total + (entry.header.size || 0), 0);
+    if (unpackedSize > MAX_UNPACKED_SIZE) {
+      throw new Error(`The ZIP unpacks to more than ${MAX_UNPACKED_SIZE / 1024 / 1024}MB. Remove large media and try again.`);
+    }
 
     // Process all entries
     for (const entry of entries) {
@@ -153,7 +177,7 @@ export async function extractPrototype(
 
       const { error } = await supabase.storage
         .from(STORAGE_BUCKET)
-        .upload(storagePath, data, {
+        .upload(encodeStoragePath(storagePath), data, {
           contentType: mimeType,
           upsert: true,
         });

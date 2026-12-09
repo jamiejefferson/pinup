@@ -61,8 +61,12 @@ export async function POST(
       );
     }
 
-    // Validate the path is in temp-uploads
-    if (!storagePath.startsWith('temp-uploads/')) {
+    // Only accept the exact shape /api/admin/upload hands out: temp-uploads/<uuid>/<name>.zip
+    if (
+      typeof storagePath !== 'string' ||
+      !/^temp-uploads\/[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,200}\.zip$/i.test(storagePath) ||
+      storagePath.includes('..')
+    ) {
       return NextResponse.json(
         { error: 'Invalid storage path' },
         { status: 400 }
