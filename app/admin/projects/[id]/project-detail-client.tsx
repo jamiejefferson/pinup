@@ -134,30 +134,24 @@ export function ProjectDetailClient({ project }: ProjectDetailClientProps) {
             </div>
           </div>
 
-          <div className="flex items-start gap-4">
-            <button
-              type="button"
-              role="switch"
-              id="toolbar-switch"
-              aria-checked={showToolbar}
-              aria-describedby="toolbar-hint"
-              onClick={handleToolbarToggle}
-              disabled={toolbarSaving}
-              className="switch mt-0.5"
-            >
-              <span className="sr-only">Show the PinUp toolbar to clients</span>
-            </button>
-            <div>
-              <label htmlFor="toolbar-switch" className="t-control font-semibold text-ink cursor-pointer">
-                Show the PinUp toolbar to clients
-              </label>
-              <p id="toolbar-hint" className="t-secondary mt-1 max-w-[560px]">
-                {showToolbar
-                  ? 'Clients see the top bar with the version switcher and the Comments button, so they can pin comments.'
-                  : 'The client link opens the prototype on its own, full screen, with no top bar and no way to comment. You still see the bar when you sign in as an admin.'}
-              </p>
-              {toolbarError && <p className="msg msg-error mt-3" role="alert">{toolbarError}</p>}
+          <div>
+            <div className="flex items-center gap-3">
+              <span id="toolbar-label" className="t-control font-semibold text-ink">
+                Client toolbar
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showToolbar}
+                aria-labelledby="toolbar-label"
+                onClick={handleToolbarToggle}
+                disabled={toolbarSaving}
+                className="switch"
+              >
+                <span className="switch-text" aria-hidden="true">{showToolbar ? 'Show' : 'Hide'}</span>
+              </button>
             </div>
+            {toolbarError && <p className="msg msg-error mt-3" role="alert">{toolbarError}</p>}
           </div>
 
           <div>
