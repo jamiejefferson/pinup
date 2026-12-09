@@ -33,14 +33,19 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 /**
- * Validate a client password for a project.
- * Admins sign in through /admin/login; the old shared PINUP_ADMIN_PASSWORD is no
- * longer accepted, because it opened every project with admin rights.
+ * Validate a password for a project's client link.
+ * The shared PINUP_ADMIN_PASSWORD still signs in as admin so nobody loses access;
+ * it opens every project, so retire it once everyone uses /admin/login.
  */
 export async function validatePassword(
   projectId: string,
   password: string
 ): Promise<UserType | null> {
+  const sharedAdminPassword = process.env.PINUP_ADMIN_PASSWORD;
+  if (sharedAdminPassword && safeEqual(password, sharedAdminPassword)) {
+    return 'admin';
+  }
+
   const project = await getProject(projectId);
   if (project && safeEqual(password, project.clientPassword)) {
     return 'client';
