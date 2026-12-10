@@ -138,7 +138,7 @@ export default async function AdminDashboardPage() {
                     </span>
                     <div className="flex items-center gap-2">
                       <a
-                        href={`/${project.id}`}
+                        href={`/${project.id}?review=admin`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn btn-sm btn-quiet"
