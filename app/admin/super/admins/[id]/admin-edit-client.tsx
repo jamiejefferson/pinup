@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { AdminHeader } from '@/components/admin-header';
 import { Admin } from '@/types/admin';
 import { ProjectWithOwner } from '@/lib/projects-db';
+import { PasswordInput } from '@/components/password-input';
 
 interface AdminEditClientProps {
   admin: Admin;
@@ -139,9 +140,8 @@ export function AdminEditClient({
               <label htmlFor="admin-password" className="field-label">
                 New password
               </label>
-              <input
+              <PasswordInput
                 id="admin-password"
-                type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Leave blank to keep current password"

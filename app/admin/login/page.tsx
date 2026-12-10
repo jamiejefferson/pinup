@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Wordmark } from '@/components/wordmark';
 import { AdminLoginResponse } from '@/types';
+import { PasswordInput } from '@/components/password-input';
 
 function LoginForm() {
   const router = useRouter();
@@ -79,9 +80,8 @@ function LoginForm() {
         <label htmlFor="password" className="field-label">
           Password
         </label>
-        <input
+        <PasswordInput
           id="password"
-          type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"

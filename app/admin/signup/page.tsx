@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Wordmark } from '@/components/wordmark';
+import { PasswordInput } from '@/components/password-input';
 
 const ALLOWED_DOMAIN = 'eqtr.com';
 
@@ -114,9 +115,8 @@ export default function AdminSignupPage() {
             <label htmlFor="password" className="field-label">
               Password
             </label>
-            <input
+            <PasswordInput
               id="password"
-              type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
@@ -131,9 +131,8 @@ export default function AdminSignupPage() {
             <label htmlFor="confirmPassword" className="field-label">
               Confirm password
             </label>
-            <input
+            <PasswordInput
               id="confirmPassword"
-              type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••"
