@@ -27,9 +27,11 @@ export function ReviewInterface({
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Admins always get the bar. Clients get it unless the admin has hidden it,
-  // in which case the client link shows the prototype on its own.
-  const showToolbar = session.userType === 'admin' || project.showClientToolbar;
+  // When the bar is hidden, the client link shows the prototype on its own for
+  // everyone, admins included, so an admin sees what clients see. The admin
+  // "Open the review" button adds ?review=admin to bring the bar back.
+  const adminReview = session.userType === 'admin' && searchParams.get('review') === 'admin';
+  const showToolbar = project.showClientToolbar || adminReview;
   
   // State
   const [isPanelOpen, setIsPanelOpen] = useState(false);

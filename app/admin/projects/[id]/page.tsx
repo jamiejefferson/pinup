@@ -46,7 +46,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
               <p className="t-mono text-muted mt-1">/{project.id}</p>
             </div>
             <a
-              href={`/${project.id}`}
+              href={`/${project.id}?review=admin`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn"
